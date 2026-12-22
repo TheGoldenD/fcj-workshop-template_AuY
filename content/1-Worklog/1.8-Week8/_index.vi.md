@@ -1,59 +1,36 @@
 ---
-title: "Worklog Tuần 8"
-date: 2024-01-01
-weight: 1
+title: "Nhật ký công việc tuần 8"
+date: 2026-12-07
+weight: 8
 chapter: false
 pre: " <b> 1.8. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Lưu ý:** Các thông tin dưới đây chỉ nhằm mục đích tham khảo, vui lòng **không sao chép nguyên văn** cho bài báo cáo của bạn kể cả warning này.
-{{% /notice %}}
 
+**Thời gian:** 07/12/2026 – 11/12/2026
 
 ### Mục tiêu tuần 8:
 
-* Kết nối, làm quen với các thành viên trong First Cloud AI Journey.
-* Hiểu dịch vụ AWS cơ bản, cách dùng console & CLI.
+- Hiểu quá trình chuyển từ E0 sang E1 và các đầu ra bổ sung về độ bất định.
+- Xem xét quy trình bảo mật và kiểm chứng container tại môi trường cục bộ.
 
-### Các công việc cần triển khai trong tuần này:
-| Thứ | Công việc                                                                                                                                                                                   | Ngày bắt đầu | Ngày hoàn thành | Nguồn tài liệu                            |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --------------- | ----------------------------------------- |
-| 2   | - Làm quen với các thành viên FCAJ <br> - Đọc và lưu ý các nội quy, quy định tại đơn vị thực tập                                                                                             | 11/08/2025   | 11/08/2025      |
-| 3   | - Tìm hiểu AWS và các loại dịch vụ <br>&emsp; + Compute <br>&emsp; + Storage <br>&emsp; + Networking <br>&emsp; + Database <br>&emsp; + ... <br>                                            | 12/08/2025   | 12/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 4   | - Tạo AWS Free Tier account <br> - Tìm hiểu AWS Console & AWS CLI <br> - **Thực hành:** <br>&emsp; + Tạo AWS account <br>&emsp; + Cài AWS CLI & cấu hình <br> &emsp; + Cách sử dụng AWS CLI | 13/08/2025   | 13/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 5   | - Tìm hiểu EC2 cơ bản: <br>&emsp; + Instance types <br>&emsp; + AMI <br>&emsp; + EBS <br>&emsp; + ... <br> - Các cách remote SSH vào EC2 <br> - Tìm hiểu Elastic IP   <br>                  | 14/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 6   | - **Thực hành:** <br>&emsp; + Tạo EC2 instance <br>&emsp; + Kết nối SSH <br>&emsp; + Gắn EBS volume                                                                                         | 15/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
+### Công việc cần thực hiện trong tuần:
 
+| Thứ | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
+| :---: | :--- | :---: | :---: | :--- |
+| 2 | **Thiết kế nghiên cứu E1:** <br>&emsp; - Xem xét thiết kế nghiên cứu E1: phân đoạn, hiệu chuẩn độ tin cậy, độ bất định và đánh giá của con người | 07/12/2026 | 07/12/2026 | [Kho mã nguồn dự án](https://github.com/LUONGDUCTHINH/marstriage-ai) |
+| 3 | **Bản nghiên cứu và tăng cường bảo mật:** <br>&emsp; - Xem xét các commit ngày 08/12 về bản ứng viên nghiên cứu, hỗ trợ Linux ARM64 và tăng cường bảo mật thư viện phụ thuộc | 08/12/2026 | 08/12/2026 | [Bản ứng viên nghiên cứu E1](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/f45bf717e0c53c05d2f419512eb8e395c938b2a7) <br> [Môi trường chạy Linux ARM64](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/968293b06518cce6480cf0f7d19f1838e666309d) <br> [Tăng cường bảo mật container](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/79c3c82cb67181d3b85a53e0bde4ed9b861264a3) |
+| 4 | **Các tệp đầu ra E1:** <br>&emsp; - Tìm hiểu mười ba tệp đầu ra E1 <br>&emsp; - phân biệt độ bất định với rủi ro vật lý của địa hình | 09/12/2026 | 09/12/2026 | [Bản ứng viên nghiên cứu E1](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/f45bf717e0c53c05d2f419512eb8e395c938b2a7) <br> [Kho mã nguồn dự án](https://github.com/LUONGDUCTHINH/marstriage-ai) |
+| 5 | **API đánh giá và kiểm toán:** <br>&emsp; - Xem xét API đánh giá giới hạn theo chủ sở hữu, mặt nạ hiệu chỉnh và lịch sử kiểm toán | 10/12/2026 | 10/12/2026 | [Bản ứng viên nghiên cứu E1](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/f45bf717e0c53c05d2f419512eb8e395c938b2a7) |
+| 6 | **Kiểm chứng cục bộ và Terraform:** <br>&emsp; - Tìm hiểu kiểm thử Terraform và quy trình phát triển <br>&emsp; - xem xét các minh chứng bảo mật và tích hợp cục bộ | 11/12/2026 | 11/12/2026 | [Video 4](https://youtu.be/7xngnjfIlK4) <br> [Tăng cường bảo mật container](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/79c3c82cb67181d3b85a53e0bde4ed9b861264a3) |
 
 ### Kết quả đạt được tuần 8:
 
-* Hiểu AWS là gì và nắm được các nhóm dịch vụ cơ bản: 
-  * Compute
-  * Storage
-  * Networking 
-  * Database
-  * ...
+- Nhóm đã tích hợp bản ứng viên nghiên cứu E1 và tăng cường bảo mật môi trường chạy ARM64 vào ngày 08/12.
+- Hiểu sự khác biệt giữa bảy đầu ra E0 và mười ba đầu ra E1, bao gồm mục đích của hiệu chuẩn.
+- Nhận thức rằng tăng cường bảo mật và kết quả kiểm thử cục bộ không đồng nghĩa với việc được phê duyệt triển khai đám mây.
 
-* Đã tạo và cấu hình AWS Free Tier account thành công.
+### Video học tập
 
-* Làm quen với AWS Management Console và biết cách tìm, truy cập, sử dụng dịch vụ từ giao diện web.
+**Complete Terraform Course — From Beginner to Pro (DevOps Directive)** — Kiểm thử và quy trình cộng tác về hạ tầng.
 
-* Cài đặt và cấu hình AWS CLI trên máy tính bao gồm:
-  * Access Key
-  * Secret Key
-  * Region mặc định
-  * ...
-
-* Sử dụng AWS CLI để thực hiện các thao tác cơ bản như:
-
-  * Kiểm tra thông tin tài khoản & cấu hình
-  * Lấy danh sách region
-  * Xem dịch vụ EC2
-  * Tạo và quản lý key pair
-  * Kiểm tra thông tin dịch vụ đang chạy
-  * ...
-
-* Có khả năng kết nối giữa giao diện web và CLI để quản lý tài nguyên AWS song song.
-* ...
-
-
+{{< youtube 7xngnjfIlK4 >}}

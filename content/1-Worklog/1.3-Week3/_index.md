@@ -1,57 +1,37 @@
 ---
 title: "Week 3 Worklog"
-date: 2024-01-01
-weight: 1
+date: 2026-11-02
+weight: 3
 chapter: false
 pre: " <b> 1.3. </b> "
 ---
-{{% notice warning %}} 
-⚠️ **Note:** The following information is for reference purposes only. Please **do not copy verbatim** for your own report, including this warning.
-{{% /notice %}}
+
+**Period:** 02/11/2026 – 06/11/2026
 
 
 ### Week 3 Objectives:
 
-* Connect and get acquainted with members of First Cloud AI Journey.
-* Understand basic AWS services, how to use the console & CLI.
+- Compare cloud compute, data storage and database services.
+- Understand how Infrastructure as Code helps organize a cloud application.
 
 ### Tasks to be carried out this week:
-| Day | Task                                                                                                                                                                                                   | Start Date | Completion Date | Reference Material                        |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | --------------- | ----------------------------------------- |
-| 2   | - Get acquainted with FCAJ members <br> - Read and take note of internship unit rules and regulations                                                                                                   | 08/11/2025 | 08/11/2025      |
-| 3   | - Learn about AWS and its types of services <br>&emsp; + Compute <br>&emsp; + Storage <br>&emsp; + Networking <br>&emsp; + Database <br>&emsp; + ... <br>                                              | 08/12/2025 | 08/12/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 4   | - Create AWS Free Tier account <br> - Learn about AWS Console & AWS CLI <br> - **Practice:** <br>&emsp; + Create AWS account <br>&emsp; + Install & configure AWS CLI <br> &emsp; + How to use AWS CLI | 08/13/2025 | 08/13/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 5   | - Learn basic EC2: <br>&emsp; + Instance types <br>&emsp; + AMI <br>&emsp; + EBS <br>&emsp; + ... <br> - SSH connection methods to EC2 <br> - Learn about Elastic IP   <br>                            | 08/14/2025 | 08/15/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 6   | - **Practice:** <br>&emsp; + Launch an EC2 instance <br>&emsp; + Connect via SSH <br>&emsp; + Attach an EBS volume                                                                                     | 08/15/2025 | 08/15/2025      | <https://cloudjourney.awsstudygroup.com/> |
 
+| Day | Task | Start Date | Completion Date | Reference Material |
+| :---: | :--- | :---: | :---: | :--- |
+| 2 | **AWS compute services:** <br>&emsp; - Compare EC2, Lambda, ECS and Fargate, focusing on the differences between virtual machines, functions and containers | 02/11/2026 | 02/11/2026 | [Video 1](https://youtu.be/7HKot-brXFE) <br> [Video 2](https://youtu.be/JIbIYCM48to) <br> [Video 3](https://youtu.be/OGYEXGy8ca4) |
+| 3 | **AWS storage services:** <br>&emsp; - Study S3 object storage and compare it with EBS and EFS <br>&emsp; - review storage needs for imagery | 03/11/2026 | 03/11/2026 | [Video 1](https://youtu.be/7HKot-brXFE) <br> [Video 3](https://youtu.be/OGYEXGy8ca4) |
+| 4 | **AWS database services:** <br>&emsp; - Compare relational databases and DynamoDB <br>&emsp; - consider how job metadata differs from image files | 04/11/2026 | 04/11/2026 | [Video 1](https://youtu.be/7HKot-brXFE) <br> [Video 3](https://youtu.be/OGYEXGy8ca4) |
+| 5 | **Terraform fundamentals:** <br>&emsp; - Study Terraform concepts, providers, resources and HCL configuration | 05/11/2026 | 05/11/2026 | [Video 4](https://youtu.be/7xngnjfIlK4) <br> [Terraform course repository](https://github.com/sidpalas/devops-directive-terraform-course) |
+| 6 | **Terraform workflow:** <br>&emsp; - Review initialization, validation, planning and applying <br>&emsp; - outline a candidate cloud architecture | 06/11/2026 | 06/11/2026 | [Video 4](https://youtu.be/7xngnjfIlK4) <br> [Terraform course repository](https://github.com/sidpalas/devops-directive-terraform-course) |
 
 ### Week 3 Achievements:
 
-* Understood what AWS is and mastered the basic service groups: 
-  * Compute
-  * Storage
-  * Networking 
-  * Database
-  * ...
+- Identified S3 and DynamoDB as suitable options for image artifacts and job metadata.
+- Understood why ECS Fargate can run containerized workloads without operating EC2 instances directly.
+- Learned the basic Terraform workflow and the importance of reviewing changes before applying them.
 
-* Successfully created and configured an AWS Free Tier account.
+### Learning video
 
-* Became familiar with the AWS Management Console and learned how to find, access, and use services via the web interface.
+**Complete Terraform Course — From Beginner to Pro (DevOps Directive)** — Terraform introduction, setup and basics.
 
-* Installed and configured AWS CLI on the computer, including:
-  * Access Key
-  * Secret Key
-  * Default Region
-  * ...
-
-* Used AWS CLI to perform basic operations such as:
-
-  * Check account & configuration information
-  * Retrieve the list of regions
-  * View EC2 service
-  * Create and manage key pairs
-  * Check information about running services
-  * ...
-
-* Acquired the ability to connect between the web interface and CLI to manage AWS resources in parallel.
-* ...
+{{< youtube 7xngnjfIlK4 >}}

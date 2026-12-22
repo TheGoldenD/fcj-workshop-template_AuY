@@ -1,57 +1,37 @@
 ---
 title: "Week 8 Worklog"
-date: 2024-01-01
-weight: 1
+date: 2026-12-07
+weight: 8
 chapter: false
 pre: " <b> 1.8. </b> "
 ---
-{{% notice warning %}} 
-⚠️ **Note:** The following information is for reference purposes only. Please **do not copy verbatim** for your own report, including this warning.
-{{% /notice %}}
+
+**Period:** 07/12/2026 – 11/12/2026
 
 
 ### Week 8 Objectives:
 
-* Connect and get acquainted with members of First Cloud AI Journey.
-* Understand basic AWS services, how to use the console & CLI.
+- Understand the transition from E0 to E1 and its additional uncertainty outputs.
+- Review the local container security and verification process.
 
 ### Tasks to be carried out this week:
-| Day | Task                                                                                                                                                                                                   | Start Date | Completion Date | Reference Material                        |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | --------------- | ----------------------------------------- |
-| 2   | - Get acquainted with FCAJ members <br> - Read and take note of internship unit rules and regulations                                                                                                   | 08/11/2025 | 08/11/2025      |
-| 3   | - Learn about AWS and its types of services <br>&emsp; + Compute <br>&emsp; + Storage <br>&emsp; + Networking <br>&emsp; + Database <br>&emsp; + ... <br>                                              | 08/12/2025 | 08/12/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 4   | - Create AWS Free Tier account <br> - Learn about AWS Console & AWS CLI <br> - **Practice:** <br>&emsp; + Create AWS account <br>&emsp; + Install & configure AWS CLI <br> &emsp; + How to use AWS CLI | 08/13/2025 | 08/13/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 5   | - Learn basic EC2: <br>&emsp; + Instance types <br>&emsp; + AMI <br>&emsp; + EBS <br>&emsp; + ... <br> - SSH connection methods to EC2 <br> - Learn about Elastic IP   <br>                            | 08/14/2025 | 08/15/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 6   | - **Practice:** <br>&emsp; + Launch an EC2 instance <br>&emsp; + Connect via SSH <br>&emsp; + Attach an EBS volume                                                                                     | 08/15/2025 | 08/15/2025      | <https://cloudjourney.awsstudygroup.com/> |
 
+| Day | Task | Start Date | Completion Date | Reference Material |
+| :---: | :--- | :---: | :---: | :--- |
+| 2 | **E1 research design:** <br>&emsp; - Review the E1 research design: segmentation, confidence calibration, uncertainty and human review | 07/12/2026 | 07/12/2026 | [Project repository](https://github.com/LUONGDUCTHINH/marstriage-ai) |
+| 3 | **Research release and hardening:** <br>&emsp; - Review the 8 December research candidate, Linux ARM64 support and dependency-hardening commits | 08/12/2026 | 08/12/2026 | [E1 research release candidate](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/f45bf717e0c53c05d2f419512eb8e395c938b2a7) <br> [Linux ARM64 runtime](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/968293b06518cce6480cf0f7d19f1838e666309d) <br> [Container hardening](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/79c3c82cb67181d3b85a53e0bde4ed9b861264a3) |
+| 4 | **E1 output artifacts:** <br>&emsp; - Study the thirteen E1 output files <br>&emsp; - distinguish uncertainty from physical terrain risk | 09/12/2026 | 09/12/2026 | [E1 research release candidate](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/f45bf717e0c53c05d2f419512eb8e395c938b2a7) <br> [Project repository](https://github.com/LUONGDUCTHINH/marstriage-ai) |
+| 5 | **Review API and audit:** <br>&emsp; - Review the owner-scoped review API, correction masks and audit history | 10/12/2026 | 10/12/2026 | [E1 research release candidate](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/f45bf717e0c53c05d2f419512eb8e395c938b2a7) |
+| 6 | **Local validation and Terraform:** <br>&emsp; - Study Terraform testing and developer workflow concepts <br>&emsp; - examine local security and integration evidence | 11/12/2026 | 11/12/2026 | [Video 4](https://youtu.be/7xngnjfIlK4) <br> [Container hardening](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/79c3c82cb67181d3b85a53e0bde4ed9b861264a3) |
 
 ### Week 8 Achievements:
 
-* Understood what AWS is and mastered the basic service groups: 
-  * Compute
-  * Storage
-  * Networking 
-  * Database
-  * ...
+- The team integrated the E1 research candidate and hardened the ARM64 runtime on 8 December.
+- Understood the difference between seven E0 and thirteen E1 outputs, including the purpose of calibration.
+- Recognized that local hardening and test results are not equivalent to approval for cloud deployment.
 
-* Successfully created and configured an AWS Free Tier account.
+### Learning video
 
-* Became familiar with the AWS Management Console and learned how to find, access, and use services via the web interface.
+**Complete Terraform Course — From Beginner to Pro (DevOps Directive)** — Testing and collaborative infrastructure workflows.
 
-* Installed and configured AWS CLI on the computer, including:
-  * Access Key
-  * Secret Key
-  * Default Region
-  * ...
-
-* Used AWS CLI to perform basic operations such as:
-
-  * Check account & configuration information
-  * Retrieve the list of regions
-  * View EC2 service
-  * Create and manage key pairs
-  * Check information about running services
-  * ...
-
-* Acquired the ability to connect between the web interface and CLI to manage AWS resources in parallel.
-* ...
+{{< youtube 7xngnjfIlK4 >}}

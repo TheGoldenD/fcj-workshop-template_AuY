@@ -1,57 +1,37 @@
 ---
 title: "Week 9 Worklog"
-date: 2024-01-01
-weight: 1
+date: 2026-12-14
+weight: 9
 chapter: false
 pre: " <b> 1.9. </b> "
 ---
-{{% notice warning %}} 
-⚠️ **Note:** The following information is for reference purposes only. Please **do not copy verbatim** for your own report, including this warning.
-{{% /notice %}}
+
+**Period:** 14/12/2026 – 18/12/2026
 
 
 ### Week 9 Objectives:
 
-* Connect and get acquainted with members of First Cloud AI Journey.
-* Understand basic AWS services, how to use the console & CLI.
+- Examine isolated E1 resources and the least-privilege security model.
+- Understand reproducible packaging and automated deployment validation.
 
 ### Tasks to be carried out this week:
-| Day | Task                                                                                                                                                                                                   | Start Date | Completion Date | Reference Material                        |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | --------------- | ----------------------------------------- |
-| 2   | - Get acquainted with FCAJ members <br> - Read and take note of internship unit rules and regulations                                                                                                   | 08/11/2025 | 08/11/2025      |
-| 3   | - Learn about AWS and its types of services <br>&emsp; + Compute <br>&emsp; + Storage <br>&emsp; + Networking <br>&emsp; + Database <br>&emsp; + ... <br>                                              | 08/12/2025 | 08/12/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 4   | - Create AWS Free Tier account <br> - Learn about AWS Console & AWS CLI <br> - **Practice:** <br>&emsp; + Create AWS account <br>&emsp; + Install & configure AWS CLI <br> &emsp; + How to use AWS CLI | 08/13/2025 | 08/13/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 5   | - Learn basic EC2: <br>&emsp; + Instance types <br>&emsp; + AMI <br>&emsp; + EBS <br>&emsp; + ... <br> - SSH connection methods to EC2 <br> - Learn about Elastic IP   <br>                            | 08/14/2025 | 08/15/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 6   | - **Practice:** <br>&emsp; + Launch an EC2 instance <br>&emsp; + Connect via SSH <br>&emsp; + Attach an EBS volume                                                                                     | 08/15/2025 | 08/15/2025      | <https://cloudjourney.awsstudygroup.com/> |
 
+| Day | Task | Start Date | Completion Date | Reference Material |
+| :---: | :--- | :---: | :---: | :--- |
+| 2 | **RC6 security remediation:** <br>&emsp; - Review the RC6 security remediation committed on 14 December <br>&emsp; - examine the remaining deployment gates | 14/12/2026 | 14/12/2026 | [RC6 security remediation](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/e70edbebae9dd11bf08c8b34b3b0edea05c83848) |
+| 3 | **Isolation and resource protection:** <br>&emsp; - Study environment isolation, resource protection and scoped IAM permissions | 15/12/2026 | 15/12/2026 | [Video 4](https://youtu.be/7xngnjfIlK4) <br> [Video 1](https://youtu.be/7HKot-brXFE) |
+| 4 | **DynamoDB review infrastructure:** <br>&emsp; - Review the E1 DynamoDB review infrastructure committed on 16 December | 16/12/2026 | 16/12/2026 | [E1 review infrastructure](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/9792f94d632f4a6e2c1c22c4c7f77d8c63eae7bf) |
+| 5 | **AWS isolation and security CI:** <br>&emsp; - Review the 17 December isolated AWS resources, backend hardening and Lambda packaging/security CI commits | 17/12/2026 | 17/12/2026 | [E1 isolated AWS resources and backend](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/876c02ae9c8be1fd4168db3d7af66fe5e917dca4) <br> [E1 Lambda packaging and security CI](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/375e0fa7fc2147201a22c3ac693ea35934b98a05) |
+| 6 | **Validation and remaining work:** <br>&emsp; - Summarize reported infrastructure checks and local package tests <br>&emsp; - identify outstanding cloud runtime and frontend integration work | 18/12/2026 | 18/12/2026 | [E1 isolated AWS resources and backend](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/876c02ae9c8be1fd4168db3d7af66fe5e917dca4) <br> [E1 Lambda packaging and security CI](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/375e0fa7fc2147201a22c3ac693ea35934b98a05) |
 
 ### Week 9 Achievements:
 
-* Understood what AWS is and mastered the basic service groups: 
-  * Compute
-  * Storage
-  * Networking 
-  * Database
-  * ...
+- The team documented isolated E1 DynamoDB, S3, SQS and IAM resources, including infrastructure and runtime diagnostics.
+- Reviewed reproducible Python Lambda packaging and ARM64 security regression CI evidence.
+- Distinguished deployed supporting resources from the still-unapproved E1 worker and complete cloud integration.
 
-* Successfully created and configured an AWS Free Tier account.
+### Learning video
 
-* Became familiar with the AWS Management Console and learned how to find, access, and use services via the web interface.
+**Complete Terraform Course — From Beginner to Pro (DevOps Directive)** — Multiple environments, testing and CI/CD.
 
-* Installed and configured AWS CLI on the computer, including:
-  * Access Key
-  * Secret Key
-  * Default Region
-  * ...
-
-* Used AWS CLI to perform basic operations such as:
-
-  * Check account & configuration information
-  * Retrieve the list of regions
-  * View EC2 service
-  * Create and manage key pairs
-  * Check information about running services
-  * ...
-
-* Acquired the ability to connect between the web interface and CLI to manage AWS resources in parallel.
-* ...
+{{< youtube 7xngnjfIlK4 >}}

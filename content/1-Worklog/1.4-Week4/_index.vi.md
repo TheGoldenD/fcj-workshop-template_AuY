@@ -1,59 +1,36 @@
 ---
-title: "Worklog Tuần 4"
-date: 2024-01-01
-weight: 1
+title: "Nhật ký công việc tuần 4"
+date: 2026-11-09
+weight: 4
 chapter: false
 pre: " <b> 1.4. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Lưu ý:** Các thông tin dưới đây chỉ nhằm mục đích tham khảo, vui lòng **không sao chép nguyên văn** cho bài báo cáo của bạn kể cả warning này.
-{{% /notice %}}
 
+**Thời gian:** 09/11/2026 – 13/11/2026
 
 ### Mục tiêu tuần 4:
 
-* Kết nối, làm quen với các thành viên trong First Cloud AI Journey.
-* Hiểu dịch vụ AWS cơ bản, cách dùng console & CLI.
+- Xác định phạm vi dự án và hiểu mục tiêu nghiên cứu.
+- Liên hệ khả năng tái lập dữ liệu và tổ chức kho mã nguồn với việc triển khai đám mây sau này.
 
-### Các công việc cần triển khai trong tuần này:
-| Thứ | Công việc                                                                                                                                                                                   | Ngày bắt đầu | Ngày hoàn thành | Nguồn tài liệu                            |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --------------- | ----------------------------------------- |
-| 2   | - Làm quen với các thành viên FCAJ <br> - Đọc và lưu ý các nội quy, quy định tại đơn vị thực tập                                                                                             | 11/08/2025   | 11/08/2025      |
-| 3   | - Tìm hiểu AWS và các loại dịch vụ <br>&emsp; + Compute <br>&emsp; + Storage <br>&emsp; + Networking <br>&emsp; + Database <br>&emsp; + ... <br>                                            | 12/08/2025   | 12/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 4   | - Tạo AWS Free Tier account <br> - Tìm hiểu AWS Console & AWS CLI <br> - **Thực hành:** <br>&emsp; + Tạo AWS account <br>&emsp; + Cài AWS CLI & cấu hình <br> &emsp; + Cách sử dụng AWS CLI | 13/08/2025   | 13/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 5   | - Tìm hiểu EC2 cơ bản: <br>&emsp; + Instance types <br>&emsp; + AMI <br>&emsp; + EBS <br>&emsp; + ... <br> - Các cách remote SSH vào EC2 <br> - Tìm hiểu Elastic IP   <br>                  | 14/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 6   | - **Thực hành:** <br>&emsp; + Tạo EC2 instance <br>&emsp; + Kết nối SSH <br>&emsp; + Gắn EBS volume                                                                                         | 15/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
+### Công việc cần thực hiện trong tuần:
 
+| Thứ | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
+| :---: | :--- | :---: | :---: | :--- |
+| 2 | **State và cấu hình Terraform:** <br>&emsp; - Ôn tập state, variable và output trong Terraform <br>&emsp; - xem xét cách tách cấu hình phát triển khỏi mã nguồn | 09/11/2026 | 09/11/2026 | [Video 4](https://youtu.be/7xngnjfIlK4) |
+| 3 | **Phạm vi và kiến trúc dự án:** <br>&emsp; - Lập kế hoạch dự án xoay quanh phân đoạn địa hình, độ bất định và đánh giá của con người <br>&emsp; - thảo luận trách nhiệm của từng dịch vụ | 10/11/2026 | 10/11/2026 | [Video 1](https://youtu.be/7HKot-brXFE) <br> [Kho mã nguồn dự án](https://github.com/LUONGDUCTHINH/marstriage-ai) |
+| 4 | **Nền tảng dự án và AI4MARS:** <br>&emsp; - Xem xét các commit ngày 11/11 về khởi tạo dự án và trình nạp dữ liệu AI4MARS được cố định phiên bản | 11/11/2026 | 11/11/2026 | [Khởi tạo dự án](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/69ead1b7dcf894f88905be07dfef9cfc7c76af81) <br> [Trình nạp AI4MARS cố định phiên bản](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/ba490880390752e7060b55bbfac5c921c3481aab) |
+| 5 | **Lớp địa hình và dữ liệu:** <br>&emsp; - Tìm hiểu bốn lớp địa hình, ảnh đầu vào và tầm quan trọng của việc sử dụng phiên bản dữ liệu nhất quán | 12/11/2026 | 12/11/2026 | [Trình nạp AI4MARS cố định phiên bản](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/ba490880390752e7060b55bbfac5c921c3481aab) <br> [Kho mã nguồn dự án](https://github.com/LUONGDUCTHINH/marstriage-ai) |
+| 6 | **Kho mã nguồn và yêu cầu:** <br>&emsp; - Xem xét cấu trúc kho mã nguồn, xác định các yêu cầu ban đầu về hạ tầng, mô hình và API | 13/11/2026 | 13/11/2026 | [Video 3](https://youtu.be/OGYEXGy8ca4) <br> [Kho mã nguồn dự án](https://github.com/LUONGDUCTHINH/marstriage-ai) |
 
 ### Kết quả đạt được tuần 4:
 
-* Hiểu AWS là gì và nắm được các nhóm dịch vụ cơ bản: 
-  * Compute
-  * Storage
-  * Networking 
-  * Database
-  * ...
+- Nhóm đã khởi tạo dự án trên GitHub và bổ sung trình nạp dữ liệu AI4MARS được cố định phiên bản vào ngày 11/11.
+- Hiểu sự khác biệt giữa ảnh đầu vào, mặt nạ phân đoạn và siêu dữ liệu mô hình.
+- Liên hệ khả năng tái lập và quản lý cấu hình với kiến trúc đám mây đề xuất.
 
-* Đã tạo và cấu hình AWS Free Tier account thành công.
+### Video học tập
 
-* Làm quen với AWS Management Console và biết cách tìm, truy cập, sử dụng dịch vụ từ giao diện web.
+**Complete Terraform Course — From Beginner to Pro (DevOps Directive)** — State, variable và output.
 
-* Cài đặt và cấu hình AWS CLI trên máy tính bao gồm:
-  * Access Key
-  * Secret Key
-  * Region mặc định
-  * ...
-
-* Sử dụng AWS CLI để thực hiện các thao tác cơ bản như:
-
-  * Kiểm tra thông tin tài khoản & cấu hình
-  * Lấy danh sách region
-  * Xem dịch vụ EC2
-  * Tạo và quản lý key pair
-  * Kiểm tra thông tin dịch vụ đang chạy
-  * ...
-
-* Có khả năng kết nối giữa giao diện web và CLI để quản lý tài nguyên AWS song song.
-* ...
-
-
+{{< youtube 7xngnjfIlK4 >}}

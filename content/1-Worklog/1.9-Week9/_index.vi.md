@@ -1,59 +1,36 @@
 ---
-title: "Worklog Tuần 9"
-date: 2024-01-01
-weight: 1
+title: "Nhật ký công việc tuần 9"
+date: 2026-12-14
+weight: 9
 chapter: false
 pre: " <b> 1.9. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Lưu ý:** Các thông tin dưới đây chỉ nhằm mục đích tham khảo, vui lòng **không sao chép nguyên văn** cho bài báo cáo của bạn kể cả warning này.
-{{% /notice %}}
 
+**Thời gian:** 14/12/2026 – 18/12/2026
 
 ### Mục tiêu tuần 9:
 
-* Kết nối, làm quen với các thành viên trong First Cloud AI Journey.
-* Hiểu dịch vụ AWS cơ bản, cách dùng console & CLI.
+- Khảo sát các tài nguyên E1 được tách biệt và mô hình bảo mật theo nguyên tắc cấp quyền tối thiểu.
+- Hiểu việc đóng gói có khả năng tái lập và kiểm chứng triển khai tự động.
 
-### Các công việc cần triển khai trong tuần này:
-| Thứ | Công việc                                                                                                                                                                                   | Ngày bắt đầu | Ngày hoàn thành | Nguồn tài liệu                            |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --------------- | ----------------------------------------- |
-| 2   | - Làm quen với các thành viên FCAJ <br> - Đọc và lưu ý các nội quy, quy định tại đơn vị thực tập                                                                                             | 11/08/2025   | 11/08/2025      |
-| 3   | - Tìm hiểu AWS và các loại dịch vụ <br>&emsp; + Compute <br>&emsp; + Storage <br>&emsp; + Networking <br>&emsp; + Database <br>&emsp; + ... <br>                                            | 12/08/2025   | 12/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 4   | - Tạo AWS Free Tier account <br> - Tìm hiểu AWS Console & AWS CLI <br> - **Thực hành:** <br>&emsp; + Tạo AWS account <br>&emsp; + Cài AWS CLI & cấu hình <br> &emsp; + Cách sử dụng AWS CLI | 13/08/2025   | 13/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 5   | - Tìm hiểu EC2 cơ bản: <br>&emsp; + Instance types <br>&emsp; + AMI <br>&emsp; + EBS <br>&emsp; + ... <br> - Các cách remote SSH vào EC2 <br> - Tìm hiểu Elastic IP   <br>                  | 14/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 6   | - **Thực hành:** <br>&emsp; + Tạo EC2 instance <br>&emsp; + Kết nối SSH <br>&emsp; + Gắn EBS volume                                                                                         | 15/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
+### Công việc cần thực hiện trong tuần:
 
+| Thứ | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
+| :---: | :--- | :---: | :---: | :--- |
+| 2 | **Khắc phục bảo mật RC6:** <br>&emsp; - Xem xét commit khắc phục bảo mật RC6 ngày 14/12 <br>&emsp; - phân tích các điều kiện cần đáp ứng trước khi triển khai | 14/12/2026 | 14/12/2026 | [Khắc phục bảo mật RC6](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/e70edbebae9dd11bf08c8b34b3b0edea05c83848) |
+| 3 | **Cô lập và bảo vệ tài nguyên:** <br>&emsp; - Tìm hiểu cách cô lập môi trường, bảo vệ tài nguyên và giới hạn phạm vi cấp quyền IAM | 15/12/2026 | 15/12/2026 | [Video 4](https://youtu.be/7xngnjfIlK4) <br> [Video 1](https://youtu.be/7HKot-brXFE) |
+| 4 | **Hạ tầng đánh giá DynamoDB:** <br>&emsp; - Xem xét hạ tầng DynamoDB phục vụ đánh giá E1 trong commit ngày 16/12 | 16/12/2026 | 16/12/2026 | [Hạ tầng đánh giá E1](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/9792f94d632f4a6e2c1c22c4c7f77d8c63eae7bf) |
+| 5 | **Cô lập AWS và CI bảo mật:** <br>&emsp; - Xem xét các commit ngày 17/12 về tài nguyên AWS tách biệt, tăng cường bảo mật backend, đóng gói Lambda và CI bảo mật | 17/12/2026 | 17/12/2026 | [Tài nguyên AWS tách biệt và backend E1](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/876c02ae9c8be1fd4168db3d7af66fe5e917dca4) <br> [Đóng gói Lambda và CI bảo mật E1](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/375e0fa7fc2147201a22c3ac693ea35934b98a05) |
+| 6 | **Kiểm chứng và công việc còn lại:** <br>&emsp; - Tổng hợp các kiểm tra hạ tầng và kiểm thử gói cục bộ đã được báo cáo <br>&emsp; - xác định công việc còn lại liên quan đến môi trường chạy đám mây và tích hợp frontend | 18/12/2026 | 18/12/2026 | [Tài nguyên AWS tách biệt và backend E1](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/876c02ae9c8be1fd4168db3d7af66fe5e917dca4) <br> [Đóng gói Lambda và CI bảo mật E1](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/375e0fa7fc2147201a22c3ac693ea35934b98a05) |
 
 ### Kết quả đạt được tuần 9:
 
-* Hiểu AWS là gì và nắm được các nhóm dịch vụ cơ bản: 
-  * Compute
-  * Storage
-  * Networking 
-  * Database
-  * ...
+- Nhóm đã ghi nhận các tài nguyên DynamoDB, S3, SQS và IAM tách biệt dành cho E1, cùng kết quả chẩn đoán hạ tầng và môi trường chạy.
+- Đã xem xét minh chứng đóng gói Python Lambda có khả năng tái lập và CI kiểm thử hồi quy bảo mật ARM64.
+- Phân biệt các tài nguyên hỗ trợ đã được triển khai với worker E1 chưa được phê duyệt và việc tích hợp đám mây hoàn chỉnh.
 
-* Đã tạo và cấu hình AWS Free Tier account thành công.
+### Video học tập
 
-* Làm quen với AWS Management Console và biết cách tìm, truy cập, sử dụng dịch vụ từ giao diện web.
+**Complete Terraform Course — From Beginner to Pro (DevOps Directive)** — Nhiều môi trường, kiểm thử và CI/CD.
 
-* Cài đặt và cấu hình AWS CLI trên máy tính bao gồm:
-  * Access Key
-  * Secret Key
-  * Region mặc định
-  * ...
-
-* Sử dụng AWS CLI để thực hiện các thao tác cơ bản như:
-
-  * Kiểm tra thông tin tài khoản & cấu hình
-  * Lấy danh sách region
-  * Xem dịch vụ EC2
-  * Tạo và quản lý key pair
-  * Kiểm tra thông tin dịch vụ đang chạy
-  * ...
-
-* Có khả năng kết nối giữa giao diện web và CLI để quản lý tài nguyên AWS song song.
-* ...
-
-
+{{< youtube 7xngnjfIlK4 >}}

@@ -1,59 +1,36 @@
 ---
-title: "Worklog Tuần 2"
-date: 2024-01-01
-weight: 1
+title: "Nhật ký công việc tuần 2"
+date: 2026-10-26
+weight: 2
 chapter: false
 pre: " <b> 1.2. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Lưu ý:** Các thông tin dưới đây chỉ nhằm mục đích tham khảo, vui lòng **không sao chép nguyên văn** cho bài báo cáo của bạn kể cả warning này.
-{{% /notice %}}
 
+**Thời gian:** 26/10/2026 – 30/10/2026
 
 ### Mục tiêu tuần 2:
 
-* Kết nối, làm quen với các thành viên trong First Cloud AI Journey.
-* Hiểu dịch vụ AWS cơ bản, cách dùng console & CLI.
+- Hiểu cơ sở hạ tầng toàn cầu của AWS và quản lý danh tính, quyền truy cập.
+- Liên hệ bảo mật đám mây và quản lý chi phí với ứng dụng sau này.
 
-### Các công việc cần triển khai trong tuần này:
-| Thứ | Công việc                                                                                                                                                                                   | Ngày bắt đầu | Ngày hoàn thành | Nguồn tài liệu                            |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --------------- | ----------------------------------------- |
-| 2   | - Làm quen với các thành viên FCAJ <br> - Đọc và lưu ý các nội quy, quy định tại đơn vị thực tập                                                                                             | 11/08/2025   | 11/08/2025      |
-| 3   | - Tìm hiểu AWS và các loại dịch vụ <br>&emsp; + Compute <br>&emsp; + Storage <br>&emsp; + Networking <br>&emsp; + Database <br>&emsp; + ... <br>                                            | 12/08/2025   | 12/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 4   | - Tạo AWS Free Tier account <br> - Tìm hiểu AWS Console & AWS CLI <br> - **Thực hành:** <br>&emsp; + Tạo AWS account <br>&emsp; + Cài AWS CLI & cấu hình <br> &emsp; + Cách sử dụng AWS CLI | 13/08/2025   | 13/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 5   | - Tìm hiểu EC2 cơ bản: <br>&emsp; + Instance types <br>&emsp; + AMI <br>&emsp; + EBS <br>&emsp; + ... <br> - Các cách remote SSH vào EC2 <br> - Tìm hiểu Elastic IP   <br>                  | 14/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 6   | - **Thực hành:** <br>&emsp; + Tạo EC2 instance <br>&emsp; + Kết nối SSH <br>&emsp; + Gắn EBS volume                                                                                         | 15/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
+### Công việc cần thực hiện trong tuần:
 
+| Thứ | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
+| :---: | :--- | :---: | :---: | :--- |
+| 2 | **Mô hình triển khai đám mây:** <br>&emsp; - Tìm hiểu các mô hình triển khai đám mây và lợi ích như khả năng mở rộng, cấp phát tài nguyên theo nhu cầu | 26/10/2026 | 26/10/2026 | [Video 1](https://youtu.be/7HKot-brXFE) |
+| 3 | **Hạ tầng toàn cầu và công cụ AWS:** <br>&emsp; - Tìm hiểu Region, Availability Zone và vai trò của AWS Management Console, CLI | 27/10/2026 | 27/10/2026 | [Video 1](https://youtu.be/7HKot-brXFE) |
+| 4 | **IAM và quyền tối thiểu:** <br>&emsp; - Tìm hiểu danh tính, chính sách, vai trò IAM và nguyên tắc cấp quyền tối thiểu | 28/10/2026 | 28/10/2026 | [Video 1](https://youtu.be/7HKot-brXFE) <br> [Video 3](https://youtu.be/OGYEXGy8ca4) |
+| 5 | **Mạng và bảo mật AWS:** <br>&emsp; - Khảo sát VPC, subnet và security group <br>&emsp; - phân biệt kiểm soát mạng với kiểm soát danh tính | 29/10/2026 | 29/10/2026 | [Video 1](https://youtu.be/7HKot-brXFE) <br> [Video 3](https://youtu.be/OGYEXGy8ca4) |
+| 6 | **Trách nhiệm và chi phí đám mây:** <br>&emsp; - Ôn tập mô hình trách nhiệm chia sẻ, quản lý ngân sách và các yêu cầu bảo mật tiềm năng của dự án AI | 30/10/2026 | 30/10/2026 | [Video 1](https://youtu.be/7HKot-brXFE) |
 
 ### Kết quả đạt được tuần 2:
 
-* Hiểu AWS là gì và nắm được các nhóm dịch vụ cơ bản: 
-  * Compute
-  * Storage
-  * Networking 
-  * Database
-  * ...
+- Hiểu cách tổ chức hạ tầng AWS và cách IAM bảo vệ quyền truy cập tài nguyên.
+- Xác định các ranh giới mạng và biện pháp kiểm soát chi phí cần cân nhắc trước khi triển khai.
+- Xây dựng nền tảng để lựa chọn dịch vụ đám mây cho dự án.
 
-* Đã tạo và cấu hình AWS Free Tier account thành công.
+### Video học tập
 
-* Làm quen với AWS Management Console và biết cách tìm, truy cập, sử dụng dịch vụ từ giao diện web.
+**AWS Certified Cloud Practitioner Certification Course 2026 (freeCodeCamp.org)** — Hạ tầng toàn cầu, danh tính, mạng và trách nhiệm.
 
-* Cài đặt và cấu hình AWS CLI trên máy tính bao gồm:
-  * Access Key
-  * Secret Key
-  * Region mặc định
-  * ...
-
-* Sử dụng AWS CLI để thực hiện các thao tác cơ bản như:
-
-  * Kiểm tra thông tin tài khoản & cấu hình
-  * Lấy danh sách region
-  * Xem dịch vụ EC2
-  * Tạo và quản lý key pair
-  * Kiểm tra thông tin dịch vụ đang chạy
-  * ...
-
-* Có khả năng kết nối giữa giao diện web và CLI để quản lý tài nguyên AWS song song.
-* ...
-
-
+{{< youtube 7HKot-brXFE >}}

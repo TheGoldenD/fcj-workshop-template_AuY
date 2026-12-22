@@ -1,59 +1,36 @@
 ---
-title: "Worklog Tuần 3"
-date: 2024-01-01
-weight: 1
+title: "Nhật ký công việc tuần 3"
+date: 2026-11-02
+weight: 3
 chapter: false
 pre: " <b> 1.3. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Lưu ý:** Các thông tin dưới đây chỉ nhằm mục đích tham khảo, vui lòng **không sao chép nguyên văn** cho bài báo cáo của bạn kể cả warning này.
-{{% /notice %}}
 
+**Thời gian:** 02/11/2026 – 06/11/2026
 
 ### Mục tiêu tuần 3:
 
-* Kết nối, làm quen với các thành viên trong First Cloud AI Journey.
-* Hiểu dịch vụ AWS cơ bản, cách dùng console & CLI.
+- So sánh các dịch vụ điện toán, lưu trữ và cơ sở dữ liệu đám mây.
+- Hiểu cách Infrastructure as Code (IaC) giúp tổ chức ứng dụng đám mây.
 
-### Các công việc cần triển khai trong tuần này:
-| Thứ | Công việc                                                                                                                                                                                   | Ngày bắt đầu | Ngày hoàn thành | Nguồn tài liệu                            |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --------------- | ----------------------------------------- |
-| 2   | - Làm quen với các thành viên FCAJ <br> - Đọc và lưu ý các nội quy, quy định tại đơn vị thực tập                                                                                             | 11/08/2025   | 11/08/2025      |
-| 3   | - Tìm hiểu AWS và các loại dịch vụ <br>&emsp; + Compute <br>&emsp; + Storage <br>&emsp; + Networking <br>&emsp; + Database <br>&emsp; + ... <br>                                            | 12/08/2025   | 12/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 4   | - Tạo AWS Free Tier account <br> - Tìm hiểu AWS Console & AWS CLI <br> - **Thực hành:** <br>&emsp; + Tạo AWS account <br>&emsp; + Cài AWS CLI & cấu hình <br> &emsp; + Cách sử dụng AWS CLI | 13/08/2025   | 13/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 5   | - Tìm hiểu EC2 cơ bản: <br>&emsp; + Instance types <br>&emsp; + AMI <br>&emsp; + EBS <br>&emsp; + ... <br> - Các cách remote SSH vào EC2 <br> - Tìm hiểu Elastic IP   <br>                  | 14/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 6   | - **Thực hành:** <br>&emsp; + Tạo EC2 instance <br>&emsp; + Kết nối SSH <br>&emsp; + Gắn EBS volume                                                                                         | 15/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
+### Công việc cần thực hiện trong tuần:
 
+| Thứ | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
+| :---: | :--- | :---: | :---: | :--- |
+| 2 | **Dịch vụ điện toán AWS:** <br>&emsp; - So sánh EC2, Lambda, ECS và Fargate, tập trung vào sự khác biệt giữa máy ảo, hàm và container | 02/11/2026 | 02/11/2026 | [Video 1](https://youtu.be/7HKot-brXFE) <br> [Video 2](https://youtu.be/JIbIYCM48to) <br> [Video 3](https://youtu.be/OGYEXGy8ca4) |
+| 3 | **Dịch vụ lưu trữ AWS:** <br>&emsp; - Tìm hiểu lưu trữ đối tượng S3, so sánh với EBS và EFS <br>&emsp; - xem xét nhu cầu lưu trữ ảnh | 03/11/2026 | 03/11/2026 | [Video 1](https://youtu.be/7HKot-brXFE) <br> [Video 3](https://youtu.be/OGYEXGy8ca4) |
+| 4 | **Dịch vụ cơ sở dữ liệu AWS:** <br>&emsp; - So sánh cơ sở dữ liệu quan hệ và DynamoDB <br>&emsp; - phân biệt siêu dữ liệu tác vụ với tệp ảnh | 04/11/2026 | 04/11/2026 | [Video 1](https://youtu.be/7HKot-brXFE) <br> [Video 3](https://youtu.be/OGYEXGy8ca4) |
+| 5 | **Kiến thức cơ bản Terraform:** <br>&emsp; - Tìm hiểu khái niệm Terraform, provider, resource và cấu hình HCL | 05/11/2026 | 05/11/2026 | [Video 4](https://youtu.be/7xngnjfIlK4) <br> [Kho mã nguồn khóa học Terraform](https://github.com/sidpalas/devops-directive-terraform-course) |
+| 6 | **Quy trình Terraform:** <br>&emsp; - Ôn tập quy trình khởi tạo, kiểm tra cấu hình, lập kế hoạch và áp dụng <br>&emsp; - phác thảo kiến trúc đám mây dự kiến | 06/11/2026 | 06/11/2026 | [Video 4](https://youtu.be/7xngnjfIlK4) <br> [Kho mã nguồn khóa học Terraform](https://github.com/sidpalas/devops-directive-terraform-course) |
 
 ### Kết quả đạt được tuần 3:
 
-* Hiểu AWS là gì và nắm được các nhóm dịch vụ cơ bản: 
-  * Compute
-  * Storage
-  * Networking 
-  * Database
-  * ...
+- Xác định S3 và DynamoDB là các lựa chọn phù hợp cho tệp ảnh và siêu dữ liệu tác vụ.
+- Hiểu vì sao ECS Fargate có thể chạy khối lượng công việc dạng container mà không cần trực tiếp quản lý máy EC2.
+- Nắm được quy trình Terraform cơ bản và tầm quan trọng của việc xem xét thay đổi trước khi áp dụng.
 
-* Đã tạo và cấu hình AWS Free Tier account thành công.
+### Video học tập
 
-* Làm quen với AWS Management Console và biết cách tìm, truy cập, sử dụng dịch vụ từ giao diện web.
+**Complete Terraform Course — From Beginner to Pro (DevOps Directive)** — Giới thiệu, thiết lập và kiến thức cơ bản về Terraform.
 
-* Cài đặt và cấu hình AWS CLI trên máy tính bao gồm:
-  * Access Key
-  * Secret Key
-  * Region mặc định
-  * ...
-
-* Sử dụng AWS CLI để thực hiện các thao tác cơ bản như:
-
-  * Kiểm tra thông tin tài khoản & cấu hình
-  * Lấy danh sách region
-  * Xem dịch vụ EC2
-  * Tạo và quản lý key pair
-  * Kiểm tra thông tin dịch vụ đang chạy
-  * ...
-
-* Có khả năng kết nối giữa giao diện web và CLI để quản lý tài nguyên AWS song song.
-* ...
-
-
+{{< youtube 7xngnjfIlK4 >}}
