@@ -1,115 +1,164 @@
 ---
 title: "Proposal"
-date: 2024-01-01
 weight: 2
 chapter: false
 pre: " <b> 2. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Note:** The information below is for reference purposes only. Please **do not copy verbatim** for your report, including this warning.
-{{% /notice %}}
 
-In this section, you need to summarize the contents of the workshop that you **plan** to conduct.
+# MarsTriage AI
+## Uncertainty-Aware Mars Terrain Segmentation on AWS
 
-# IoT Weather Platform for Lab Research
-## A Unified AWS Serverless Solution for Real-Time Weather Monitoring
+![Mars terrain illustration](../images/2-Proposal/mars-triage-terrain.jpg)
+
+*Image credit: NASA/JPL-Caltech — Martian Terrain as Viewed in AI4Mars.*
 
 ### 1. Executive Summary
-The IoT Weather Platform is designed for the ITea Lab team in Ho Chi Minh City to enhance weather data collection and analysis. It supports up to 5 weather stations, with potential scalability to 10-15, utilizing Raspberry Pi edge devices with ESP32 sensors to transmit data via MQTT. The platform leverages AWS Serverless services to deliver real-time monitoring, predictive analytics, and cost efficiency, with access restricted to 5 lab members via Amazon Cognito.
+
+MarsTriage AI is a proposed group project combining computer vision, AWS infrastructure and trustworthy AI. It aims to analyze Mars rover images using semantic segmentation, quantify prediction uncertainty and flag difficult cases for human review. A dashboard will display terrain predictions, uncertainty maps, review recommendations and processing evidence.
+
+The project will use the NASA AI4MARS dataset and a small initial subset of approximately 1,000–2,000 images. The main deliverable is an end-to-end demonstration, supported by measured computer vision performance and reproducible cloud deployment. This is the initial proposal, not a claim of completed implementation.
 
 ### 2. Problem Statement
-### What’s the Problem?
-Current weather stations require manual data collection, becoming unmanageable with multiple units. There is no centralized system for real-time data or analytics, and third-party platforms are costly and overly complex.
 
-### The Solution
-The platform uses AWS IoT Core to ingest MQTT data, AWS Lambda and API Gateway for processing, Amazon S3 for storage (including a data lake), and AWS Glue Crawlers and ETL jobs to extract, transform, and load data from the S3 data lake to another S3 bucket for analysis. AWS Amplify with Next.js provides the web interface, and Amazon Cognito ensures secure access. Similar to Thingsboard and CoreIoT, users can register new devices and manage connections, though this platform operates on a smaller scale and is designed for private use. Key features include real-time dashboards, trend analysis, and low operational costs.
+#### What's the Problem?
 
-### Benefits and Return on Investment
-The solution establishes a foundational resource for lab members to develop a larger IoT platform, serving as a study resource, and provides a data foundation for AI enthusiasts for model training or analysis. It reduces manual reporting for each station via a centralized platform, simplifying management and maintenance, and improves data reliability. Monthly costs are $0.66 USD per the AWS Pricing Calculator, with a 12-month total of $7.92 USD. All IoT equipment costs are covered by the existing weather station setup, eliminating additional development expenses. The break-even period of 6-12 months is achieved through significant time savings from reduced manual work.
+Terrain segmentation models can identify soil, bedrock, sand and large rocks, but challenging images, occlusions and changes in visual conditions may lead to unstable predictions. A system that shows only the final segmentation can hide uncertainty and encourage overconfidence.
+
+#### The Solution
+
+MarsTriage AI will generate a segmentation mask, an uncertainty map and an explainable recommendation to accept the prediction or request human review. Review records will remain separate from the dataset's original ground-truth labels.
+
+The main research question is: **Can uncertainty-aware review reduce errors among automatically accepted predictions without sending too many images for human review?**
+
+#### Benefits and Return on Investment
+
+The proposed workflow can help reviewers prioritize difficult images, improve traceability and measure the trade-off between prediction quality and review workload. It also provides practical experience with AWS-based computer vision and reproducible engineering. Financial ROI is not quantified in the initial proposal; it will depend on observed processing costs and review effort.
 
 ### 3. Solution Architecture
-The platform employs a serverless AWS architecture to manage data from 5 Raspberry Pi-based stations, scalable to 15. Data is ingested via AWS IoT Core, stored in an S3 data lake, and processed by AWS Glue Crawlers and ETL jobs to transform and load it into another S3 bucket for analysis. Lambda and API Gateway handle additional processing, while Amplify with Next.js hosts the dashboard, secured by Cognito. The architecture is detailed below:
 
-![IoT Weather Station Architecture](/images/2-Proposal/edge_architecture.jpeg)
+The planned architecture is event-driven. The dashboard requests an authorized upload through API Gateway and Lambda. An image uploaded to S3 triggers an orchestration workflow, which preprocesses the input and invokes the inference container. Results and metadata are stored for retrieval and displayed in the dashboard.
 
-![IoT Weather Platform Architecture](/images/2-Proposal/platform_architecture.jpeg)
+**Proposed architecture**
 
-### AWS Services Used
-- **AWS IoT Core**: Ingests MQTT data from 5 stations, scalable to 15.
-- **AWS Lambda**: Processes data and triggers Glue jobs (two functions).
-- **Amazon API Gateway**: Facilitates web app communication.
-- **Amazon S3**: Stores raw data in a data lake and processed outputs (two buckets).
-- **AWS Glue**: Crawlers catalog data, and ETL jobs transform and load it.
-- **AWS Amplify**: Hosts the Next.js web interface.
-- **Amazon Cognito**: Secures access for lab users.
+{{< mermaid >}}
+graph TD
+    U[Web Dashboard] --> A[API Gateway + Lambda]
+    A --> S[Amazon S3 - Input]
+    S --> E[EventBridge]
+    E --> W[Step Functions]
+    W --> P[Lambda Preprocessing]
+    P --> I[Lambda Container or ECS Fargate Inference]
+    I --> R[Amazon S3 - Results]
+    I --> D[DynamoDB - Job and Review Metadata]
+    R --> A
+    D --> A
+    A --> U
+    W --> C[CloudWatch Monitoring]
+    I --> C
+{{< /mermaid >}}
 
-### Component Design
-- **Edge Devices**: Raspberry Pi collects and filters sensor data, sending it to IoT Core.
-- **Data Ingestion**: AWS IoT Core receives MQTT messages from the edge devices.
-- **Data Storage**: Raw data is stored in an S3 data lake; processed data is stored in another S3 bucket.
-- **Data Processing**: AWS Glue Crawlers catalog the data, and ETL jobs transform it for analysis.
-- **Web Interface**: AWS Amplify hosts a Next.js app for real-time dashboards and analytics.
-- **User Management**: Amazon Cognito manages user access, allowing up to 5 active accounts.
+
+#### AWS Services Used
+
+| Service | Planned purpose |
+|---|---|
+| Amazon API Gateway and AWS Lambda | Provide upload authorization, job creation and results APIs. |
+| Amazon S3 | Store original images, segmentation masks and uncertainty outputs. |
+| Amazon EventBridge and AWS Step Functions | Coordinate processing events and workflow state. |
+| AWS Lambda container or Amazon ECS on AWS Fargate | Perform inference; choose the runtime through benchmarking. |
+| Amazon DynamoDB | Store job status, model version, results metadata and review records. |
+| Amazon ECR | Store versioned container images. |
+| Amazon CloudWatch | Collect logs and metrics and monitor failures and latency. |
+| AWS IAM | Enforce least-privilege permissions and support secure CI/CD access. |
+| Amazon Bedrock (optional) | Provide grounded explanations only if the MVP is stable and budget permits. |
+
+#### Component Design
+
+- **Image intake:** validate uploaded files and use private S3 storage with presigned URLs.
+- **Segmentation and uncertainty:** produce pixel-level terrain predictions and an uncertainty score or map.
+- **Review workflow:** set a threshold using validation data; distinguish automatic acceptance from cases needing review.
+- **Dashboard:** display original image, mask, heatmap, job status, model version and inference time.
+- **Operations:** retain processing evidence, monitor errors and use on-demand resources where suitable.
 
 ### 4. Technical Implementation
-**Implementation Phases**
-This project has two parts—setting up weather edge stations and building the weather platform—each following 4 phases:
-- Build Theory and Draw Architecture: Research Raspberry Pi setup with ESP32 sensors and design the AWS serverless architecture (1 month pre-internship)
-- Calculate Price and Check Practicality: Use AWS Pricing Calculator to estimate costs and adjust if needed (Month 1).
-- Fix Architecture for Cost or Solution Fit: Tweak the design (e.g., optimize Lambda with Next.js) to stay cost-effective and usable (Month 2).
-- Develop, Test, and Deploy: Code the Raspberry Pi setup, AWS services with CDK/SDK, and Next.js app, then test and release to production (Months 2-3).
 
-**Technical Requirements**
-- Weather Edge Station: Sensors (temperature, humidity, rainfall, wind speed), a microcontroller (ESP32), and a Raspberry Pi as the edge device. Raspberry Pi runs Raspbian, handles Docker for filtering, and sends 1 MB/day per station via MQTT over Wi-Fi.
-- Weather Platform: Practical knowledge of AWS Amplify (hosting Next.js), Lambda (minimal use due to Next.js), AWS Glue (ETL), S3 (two buckets), IoT Core (gateway and rules), and Cognito (5 users). Use AWS CDK/SDK to code interactions (e.g., IoT Core rules to S3). Next.js reduces Lambda workload for the fullstack web app.
+#### Implementation Phases
+
+1. Audit the NASA AI4MARS dataset, check licensing and select a labeled subset.
+2. Prepare image/mask pairs and separate training, validation and held-out test data.
+3. Train a segmentation baseline, evaluate it and calibrate review thresholds on the validation set.
+4. Implement the AWS upload, preprocessing, inference and results workflow.
+5. Build the dashboard and establish CI checks, container packaging and deployment instructions.
+6. Test the complete pipeline, measure performance and document the workshop and cleanup procedure.
+
+#### Technical Requirements
+
+- **Data:** approximately 1,000–2,000 initial images; prioritize one rover and well-labeled samples. Ignore unlabeled pixels appropriately during evaluation.
+- **Model:** semantic segmentation baseline, pixel-level uncertainty and a review gate. AI4MARS does not provide a ready-made human-review label.
+- **Evaluation:** per-class IoU, mIoU, precision/recall and confusion matrix; rejection rate, calibration and residual errors among accepted predictions. Keep the test set independent of threshold selection.
+- **Cloud & security:** private S3, presigned upload, IAM least privilege, no hard-coded credentials and monitored job execution.
+- **DevOps:** GitHub Actions for lint, pytest and Docker build; version container images by commit SHA in ECR. The planned CD process uses approval, smoke tests and rollback; Terraform or AWS CDK and OIDC-based IAM access are proposed.
+- **MVP scope:** dataset audit, segmentation, uncertainty scoring, AWS inference, dashboard, CloudWatch, CI, ECR image and demo. Full human-review queue, risk–coverage analysis, extended calibration, automated CD and Bedrock are stretch goals.
+- **Out of scope:** real rover navigation, real-time video, continuous retraining, production SLA and immediate support for all rovers.
 
 ### 5. Timeline & Milestones
-**Project Timeline**
-- Pre-Internship (Month 0): 1 month for planning and old station review.
-- Internship (Months 1-3): 3 months.
-    - Month 1: Study AWS and upgrade hardware.
-    - Month 2: Design and adjust architecture.
-    - Month 3: Implement, test, and launch.
-- Post-Launch: Up to 1 year for research.
+
+The original proposal planned the following milestones:
+
+| Planned period (2026) | Deliverable |
+|---|---|
+| 6–12 November | Dataset audit, proposal, architecture and AWS scope. |
+| 13–22 November | Segmentation baseline, evaluation and uncertainty scoring. |
+| 23 November–2 December | AWS ingestion, inference, monitoring and ECR. |
+| 3–9 December | Dashboard, CI/CD, smoke tests, benchmarks and cost review. |
+| 10–15 December | Demo, screenshots, workshop guide, cleanup and report. |
+
+These are planned dates from the initial proposal, not verified completion dates.
 
 ### 6. Budget Estimation
-You can find the budget estimation on the [AWS Pricing Calculator](https://calculator.aws/#/estimate?id=621f38b12a1ef026842ba2ddfe46ff936ed4ab01).  
-Or you can download the [Budget Estimation File](../attachments/budget_estimation.pdf).
 
-### Infrastructure Costs
-- AWS Services:
-    - AWS Lambda: $0.00/month (1,000 requests, 512 MB storage).
-    - S3 Standard: $0.15/month (6 GB, 2,100 requests, 1 GB scanned).
-    - Data Transfer: $0.02/month (1 GB inbound, 1 GB outbound).
-    - AWS Amplify: $0.35/month (256 MB, 500 ms requests).
-    - Amazon API Gateway: $0.01/month (2,000 requests).
-    - AWS Glue ETL Jobs: $0.02/month (2 DPUs).
-    - AWS Glue Crawlers: $0.07/month (1 crawler).
-    - MQTT (IoT Core): $0.08/month (5 devices, 45,000 messages).
+The original proposal did not supply a confirmed region, traffic estimate or AWS Pricing Calculator total. The team will establish a maximum budget and calculate costs for the selected configuration before deployment.
 
-Total: $0.7/month, $8.40/12 months
+| Cost category | Planned estimation basis |
+|---|---|
+| S3 | Image and result storage, requests and data transfer. |
+| API Gateway and Lambda | API volume, function memory and execution duration. |
+| EventBridge and Step Functions | Events and workflow state transitions. |
+| Lambda container or ECS Fargate | Inference workload, memory, CPU and runtime per image. |
+| DynamoDB | Job and review records, read/write requests and storage. |
+| ECR and CloudWatch | Image storage, logs, metrics and retention. |
+| Bedrock (optional) | Model requests or tokens only if enabled. |
+| **Estimated monthly total** | **Pending AWS Pricing Calculator estimate.** |
 
-- Hardware: $265 one-time (Raspberry Pi 5 and sensors).
+Use on-demand inference, limited dataset uploads, retention policies and budget monitoring to control costs. Actual costs will be recorded during testing; an estimate is not a billing result.
+
+[AWS Pricing Calculator](https://calculator.aws/)
 
 ### 7. Risk Assessment
-#### Risk Matrix
-- Network Outages: Medium impact, medium probability.
-- Sensor Failures: High impact, low probability.
-- Cost Overruns: Medium impact, low probability.
 
-#### Mitigation Strategies
-- Network: Local storage on Raspberry Pi with Docker.
-- Sensors: Regular checks and spares.
-- Cost: AWS budget alerts and optimization.
+| Risk | Mitigation |
+|---|---|
+| Limited data quality or invalid labels | Audit the dataset, retain clean splits and ignore unlabeled pixels. |
+| Overconfident predictions | Calibrate the review threshold and compare accepted errors against held-out data. |
+| Excess human-review workload | Measure rejection rate and the quality–coverage trade-off. |
+| Inference runtime or infrastructure failure | Benchmark runtimes, monitor failures, use controlled retries and preserve job status. |
+| Unauthorized data access | Restrict IAM permissions, keep S3 private and avoid long-lived credentials. |
+| Cost overruns | Confirm the budget, monitor service usage and clean up unused resources. |
+| Time and scope creep | Prioritize the MVP; defer optional Bedrock, advanced evaluation and expanded review features. |
 
-#### Contingency Plans
-- Revert to manual methods if AWS fails.
-- Use CloudFormation for cost-related rollbacks.
+**Contingency:** if cloud inference is not viable under the budget or schedule, benchmark the alternative supported runtime, preserve the local baseline and narrow the demo scope rather than claiming an unverified cloud result.
 
 ### 8. Expected Outcomes
-#### Technical Improvements: 
-Real-time data and analytics replace manual processes.  
-Scalable to 10-15 stations.
+
+#### Technical Improvements
+
+- A reproducible segmentation baseline evaluated on an independent test set.
+- An uncertainty-aware recommendation for automatic acceptance or human review.
+- A complete AWS demonstration from image upload to dashboard results with job metadata and monitoring evidence.
+- A documented deployment, validation and cleanup procedure with CI and versioned containers.
+
 #### Long-term Value
-1-year data foundation for AI research.  
-Reusable for future projects.
+
+The project will establish a foundation for investigating model reliability, comparing review strategies and expanding to additional rover imagery. It will also produce reusable cloud engineering and workshop materials. The proposed system is a research demonstration, not a rover-navigation or safety-certified system.
+
+**Dataset source:** [NASA AI4MARS](https://data.nasa.gov/dataset/ai4mars-a-dataset-for-terrain-aware-autonomous-driving-on-mars). The original proposal notes approximately 35,000 images and 326,000 crowd-sourced labels; verify the chosen release and license before use.
