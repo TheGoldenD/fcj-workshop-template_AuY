@@ -12,24 +12,24 @@ pre: " <b> 1.10. </b> "
 
 ### Week 10 Objectives:
 
-- Consolidate AWS and Terraform learning into a practical workshop.
-- Review project limitations, cost assumptions and next steps.
+- Prepare a repeatable test for one image and specify what counts as a successful result.
+- Estimate the cost of the exercise and document who can remove each resource.
 
 ### Tasks to be carried out this week:
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 | :---: | :--- | :---: | :---: | :--- |
-| 2 | **E0 and E1 milestone review:** <br>&emsp; - Review the current project status and consolidate the documented E0 and E1 milestones | 21/12/2026 | Planned: 21/12/2026 | [Project repository](https://github.com/LUONGDUCTHINH/marstriage-ai) <br> [E1 isolated AWS resources and backend](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/876c02ae9c8be1fd4168db3d7af66fe5e917dca4) <br> [E1 Lambda packaging and security CI](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/375e0fa7fc2147201a22c3ac693ea35934b98a05) |
+| 2 | **Workshop architecture:** <br>&emsp; - Label the EC2 backend and CloudFront hosting examples separately from the E0 job API and Fargate worker. Keep E1 cloud activation outside the lab. | 21/12/2026 | Planned: 21/12/2026 | [Project repository](https://github.com/LUONGDUCTHINH/marstriage-ai) <br> [ECS compute](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/launch_types.html) |
 | 3 | **AWS pricing and task lifetime:** <br>&emsp; - Review pricing, AWS budget awareness and the distinction between inference time and billable task lifetime | 22/12/2026 | Planned: 22/12/2026 | [Video 1](https://youtu.be/7HKot-brXFE) <br> [Project repository](https://github.com/LUONGDUCTHINH/marstriage-ai) |
-| 4 | **FCJ workshop documentation:** <br>&emsp; - Review and refine the FCJ workshop around the E0 AWS workflow and the gated E1 review extension | 23/12/2026 | Planned: 23/12/2026 | [Project repository](https://github.com/LUONGDUCTHINH/marstriage-ai) |
-| 5 | **Workshop prerequisites and cleanup:** <br>&emsp; - Review workshop prerequisites, practical steps, expected outputs and safe cleanup instructions | 24/12/2026 | Planned: 24/12/2026 | [Video 4](https://youtu.be/7xngnjfIlK4) <br> [Project repository](https://github.com/LUONGDUCTHINH/marstriage-ai) |
-| 6 | **Worklog and evidence review:** <br>&emsp; - Finalize worklog navigation and review the project evidence, release limitations and remaining tasks | 25/12/2026 | Planned: 25/12/2026 | [Project repository](https://github.com/LUONGDUCTHINH/marstriage-ai) |
+| 4 | **One-image test:** <br>&emsp; - Write a test case for sign-in, upload, job tracking and retrieval of seven E0 files. Include a second case for a rejected upload. | 23/12/2026 | Planned: 23/12/2026 | [Project repository](https://github.com/LUONGDUCTHINH/marstriage-ai) |
+| 5 | **Cleanup checklist:** <br>&emsp; - Separate disposable lab resources from shared resources. List the tasks, storage, logs and billing items an authorized operator should check after the exercise. | 24/12/2026 | Planned: 24/12/2026 | [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html) <br> [Project Terraform](https://github.com/LUONGDUCTHINH/marstriage-ai/tree/main/infra/aws) |
+| 6 | **Final evidence review:** <br>&emsp; - Match each workshop step to a diagram, test result or redacted screenshot. List missing evidence and leave unverified steps open. | 25/12/2026 | Planned: 25/12/2026 | [Project repository](https://github.com/LUONGDUCTHINH/marstriage-ai) |
 
 ### Week 10 Achievements (expected):
 
-- Expected: a coherent project/workshop narrative linking AWS learning to the application.
-- Expected: clear documentation of the E0 workflow, E1 release gates and remaining validation work.
-- Expected: a final evidence review and a list of next steps for the team.
+- A test checklist covering the browser, job API and seven E0 results.
+- A cost estimate that distinguishes worker runtime from model inference time.
+- A cleanup checklist that protects shared resources and records outstanding evidence.
 
 ### Learning video
 

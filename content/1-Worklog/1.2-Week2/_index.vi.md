@@ -10,27 +10,30 @@ pre: " <b> 1.2. </b> "
 
 ### Mục tiêu tuần 2:
 
-- Hiểu cơ sở hạ tầng toàn cầu của AWS và quản lý danh tính, quyền truy cập.
-- Liên hệ bảo mật đám mây và quản lý chi phí với ứng dụng sau này.
+- Xác định các thông số cần chuẩn bị cho máy chủ EC2 trong bài thực hành.
+- Phân biệt kết nối mạng với quyền đọc đối tượng S3 của ứng dụng.
 
 ### Công việc cần thực hiện trong tuần:
 
 | Thứ | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
 | :---: | :--- | :---: | :---: | :--- |
-| 2 | **Mô hình triển khai đám mây:** <br>&emsp; - Tìm hiểu các mô hình triển khai đám mây và lợi ích như khả năng mở rộng, cấp phát tài nguyên theo nhu cầu | 26/10/2026 | 26/10/2026 | [Video 1](https://youtu.be/7HKot-brXFE) |
-| 3 | **Hạ tầng toàn cầu và công cụ AWS:** <br>&emsp; - Tìm hiểu Region, Availability Zone và vai trò của AWS Management Console, CLI | 27/10/2026 | 27/10/2026 | [Video 1](https://youtu.be/7HKot-brXFE) |
-| 4 | **IAM và quyền tối thiểu:** <br>&emsp; - Tìm hiểu danh tính, chính sách, vai trò IAM và nguyên tắc cấp quyền tối thiểu | 28/10/2026 | 28/10/2026 | [Video 1](https://youtu.be/7HKot-brXFE) <br> [Video 3](https://youtu.be/OGYEXGy8ca4) |
-| 5 | **Mạng và bảo mật AWS:** <br>&emsp; - Khảo sát VPC, subnet và security group <br>&emsp; - phân biệt kiểm soát mạng với kiểm soát danh tính | 29/10/2026 | 29/10/2026 | [Video 1](https://youtu.be/7HKot-brXFE) <br> [Video 3](https://youtu.be/OGYEXGy8ca4) |
-| 6 | **Trách nhiệm và chi phí đám mây:** <br>&emsp; - Ôn tập mô hình trách nhiệm chia sẻ, quản lý ngân sách và các yêu cầu bảo mật tiềm năng của dự án AI | 30/10/2026 | 30/10/2026 | [Video 1](https://youtu.be/7HKot-brXFE) |
+| 2 | **Cấu hình khởi tạo EC2:** <br>&emsp; - Theo dõi ví dụ EC2 và liệt kê AMI, loại máy và dung lượng ổ đĩa cho bài thực hành nhỏ. | 26/10/2026 | 26/10/2026 | [Video EC2](https://youtu.be/eaicwmnSdCs) <br> [Bài thực hành EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EC2_GetStarted.html) |
+| 3 | **Region và subnet:** <br>&emsp; - Tìm các mục Region, Availability Zone và subnet trong màn hình tạo EC2. Vẽ vị trí của máy trong VPC. | 27/10/2026 | 27/10/2026 | [Bài thực hành EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EC2_GetStarted.html) <br> [VPC cơ bản](https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html) |
+| 4 | **Vai trò IAM cho EC2:** <br>&emsp; - Xác định quyền cần cấp cho máy EC2 để đọc ảnh mẫu mà không phải lưu khóa truy cập trên máy. | 28/10/2026 | 28/10/2026 | [Vai trò IAM cho EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html) |
+| 5 | **Nhóm bảo mật:** <br>&emsp; - So sánh quy tắc cho phép máy khách được duyệt kết nối vào với quy tắc cho phép EC2 gửi yêu cầu HTTPS đến S3. | 29/10/2026 | 29/10/2026 | [Nhóm bảo mật](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html) <br> [Video EC2](https://youtu.be/eaicwmnSdCs) |
+| 6 | **Chi phí và dọn dẹp tài nguyên:** <br>&emsp; - Phân biệt thao tác dừng và chấm dứt máy EC2. Liệt kê các ổ đĩa và địa chỉ IP công cộng cần kiểm tra sau đó. | 30/10/2026 | 30/10/2026 | [Bài thực hành EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EC2_GetStarted.html) <br> [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html) |
 
 ### Kết quả đạt được tuần 2:
 
-- Hiểu cách tổ chức hạ tầng AWS và cách IAM bảo vệ quyền truy cập tài nguyên.
-- Xác định các ranh giới mạng và biện pháp kiểm soát chi phí cần cân nhắc trước khi triển khai.
-- Xây dựng nền tảng để lựa chọn dịch vụ đám mây cho dự án.
+- Tôi phân biệt được việc cho phép lưu lượng HTTPS với việc cấp quyền đọc đối tượng riêng tư trên S3.
+- Tôi xác định được các thông số máy chủ, lưu trữ và mạng cần kiểm tra trước và sau bài thực hành EC2.
 
 ### Video học tập
 
 **AWS Certified Cloud Practitioner Certification Course 2026 (freeCodeCamp.org)** — Hạ tầng toàn cầu, danh tính, mạng và trách nhiệm.
 
 {{< youtube 7HKot-brXFE >}}
+
+**Amazon EC2** — Cấu hình, truy cập và dọn dẹp máy chủ EC2.
+
+{{< youtube eaicwmnSdCs >}}

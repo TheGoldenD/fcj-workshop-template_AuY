@@ -10,27 +10,26 @@ pre: " <b> 1.9. </b> "
 
 ### Mục tiêu tuần 9:
 
-- Khảo sát các tài nguyên E1 được tách biệt và mô hình bảo mật theo nguyên tắc cấp quyền tối thiểu.
-- Hiểu việc đóng gói có khả năng tái lập và kiểm chứng triển khai tự động.
+- Xác định nhật ký và chỉ số giúp tìm nguyên nhân tác vụ xử lý ảnh bị chậm hoặc thất bại.
+- Phân biệt minh chứng của quy trình E0 với các bước còn phải kiểm chứng cho E1.
 
 ### Công việc cần thực hiện trong tuần:
 
 | Thứ | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
 | :---: | :--- | :---: | :---: | :--- |
-| 2 | **Khắc phục bảo mật RC6:** <br>&emsp; - Xem xét commit khắc phục bảo mật RC6 ngày 14/12 <br>&emsp; - phân tích các điều kiện cần đáp ứng trước khi triển khai | 14/12/2026 | 14/12/2026 | [Khắc phục bảo mật RC6](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/e70edbebae9dd11bf08c8b34b3b0edea05c83848) |
-| 3 | **Cô lập và bảo vệ tài nguyên:** <br>&emsp; - Tìm hiểu cách cô lập môi trường, bảo vệ tài nguyên và giới hạn phạm vi cấp quyền IAM | 15/12/2026 | 15/12/2026 | [Video 4](https://youtu.be/7xngnjfIlK4) <br> [Video 1](https://youtu.be/7HKot-brXFE) |
-| 4 | **Hạ tầng đánh giá DynamoDB:** <br>&emsp; - Xem xét hạ tầng DynamoDB phục vụ đánh giá E1 trong commit ngày 16/12 | 16/12/2026 | 16/12/2026 | [Hạ tầng đánh giá E1](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/9792f94d632f4a6e2c1c22c4c7f77d8c63eae7bf) |
-| 5 | **Cô lập AWS và CI bảo mật:** <br>&emsp; - Xem xét các commit ngày 17/12 về tài nguyên AWS tách biệt, tăng cường bảo mật backend, đóng gói Lambda và CI bảo mật | 17/12/2026 | 17/12/2026 | [Tài nguyên AWS tách biệt và backend E1](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/876c02ae9c8be1fd4168db3d7af66fe5e917dca4) <br> [Đóng gói Lambda và CI bảo mật E1](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/375e0fa7fc2147201a22c3ac693ea35934b98a05) |
-| 6 | **Kiểm chứng và công việc còn lại:** <br>&emsp; - Tổng hợp các kiểm tra hạ tầng và kiểm thử gói cục bộ đã được báo cáo <br>&emsp; - xác định công việc còn lại liên quan đến môi trường chạy đám mây và tích hợp frontend | 18/12/2026 | 18/12/2026 | [Tài nguyên AWS tách biệt và backend E1](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/876c02ae9c8be1fd4168db3d7af66fe5e917dca4) <br> [Đóng gói Lambda và CI bảo mật E1](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/375e0fa7fc2147201a22c3ac693ea35934b98a05) |
+| 2 | **Phạm vi giám sát:** <br>&emsp; - Đọc ghi chú bảo mật RC6 ngày 14/12. Liệt kê nhật ký E0 có thể xem và các bước kiểm tra E1 trên AWS còn chờ phê duyệt. | 14/12/2026 | 14/12/2026 | [Khắc phục bảo mật RC6](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/e70edbebae9dd11bf08c8b34b3b0edea05c83848) |
+| 3 | **Giám sát EC2 và Fargate:** <br>&emsp; - So sánh chỉ số CPU và trạng thái EC2 với nhật ký tác vụ ECS. Xác định nơi cần kiểm tra khi container suy luận dừng bất thường. | 15/12/2026 | 15/12/2026 | [Chỉ số EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/viewing_metrics_with_cloudwatch.html) <br> [Log ECS](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/using_awslogs.html) |
+| 4 | **Theo dõi một tác vụ:** <br>&emsp; - Dùng mã tác vụ mẫu để liên kết yêu cầu API, trạng thái DynamoDB và nhật ký worker. Ghi cách đối chiếu mốc thời gian mà không lưu token hay URL ký sẵn. | 16/12/2026 | 16/12/2026 | [Kho mã nguồn dự án](https://github.com/LUONGDUCTHINH/marstriage-ai) <br> [Log ECS](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/using_awslogs.html) |
+| 5 | **Tác vụ tồn đọng trong hàng đợi:** <br>&emsp; - Đối chiếu tuổi của tin nhắn cũ nhất với số tin nhắn đang chờ trong SQS. Phác thảo cảnh báo khi hàng đợi tồn đọng kéo dài và liệt kê nhật ký worker cần xem. | 17/12/2026 | 17/12/2026 | [Chỉ số SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-available-cloudwatch-metrics.html) <br> [Cảnh báo CloudWatch](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html) |
+| 6 | **Minh chứng tích hợp:** <br>&emsp; - Liệt kê minh chứng cần có cho lần chạy E0 thành công: trạng thái tác vụ, nhật ký worker và 7 tệp đã xác minh. Đánh dấu ảnh chụp còn thiếu và các bước kiểm tra E1 trên AWS là chưa hoàn tất. | 18/12/2026 | 18/12/2026 | [Kho mã nguồn dự án](https://github.com/LUONGDUCTHINH/marstriage-ai) <br> [Log ECS](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/using_awslogs.html) |
 
 ### Kết quả đạt được tuần 9:
 
-- Nhóm đã ghi nhận các tài nguyên DynamoDB, S3, SQS và IAM tách biệt dành cho E1, cùng kết quả chẩn đoán hạ tầng và môi trường chạy.
-- Đã xem xét minh chứng đóng gói Python Lambda có khả năng tái lập và CI kiểm thử hồi quy bảo mật ARM64.
-- Phân biệt các tài nguyên hỗ trợ đã được triển khai với worker E1 chưa được phê duyệt và việc tích hợp đám mây hoàn chỉnh.
+- Tôi biết cách phân biệt tác vụ còn chờ trong SQS với tác vụ đã khởi chạy nhưng gặp lỗi.
+- Tôi xác định được các dòng nhật ký, mốc thời gian và tệp kết quả cần có trong báo cáo kiểm thử.
+- Tôi tách kết quả kiểm tra E1 cục bộ khỏi minh chứng xử lý tác vụ E0 trên AWS.
 
-### Video học tập
+### Đọc thêm
 
-**Complete Terraform Course — From Beginner to Pro (DevOps Directive)** — Nhiều môi trường, kiểm thử và CI/CD.
-
-{{< youtube 7xngnjfIlK4 >}}
+- [Log ECS](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/using_awslogs.html)
+- [Chỉ số SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-available-cloudwatch-metrics.html)

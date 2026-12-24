@@ -10,27 +10,26 @@ pre: " <b> 1.8. </b> "
 
 ### Mục tiêu tuần 8:
 
-- Hiểu quá trình chuyển từ E0 sang E1 và các đầu ra bổ sung về độ bất định.
-- Xem xét quy trình bảo mật và kiểm chứng container tại môi trường cục bộ.
+- So sánh bản demo E0 chạy cục bộ với phương án lưu giao diện trên S3 và phân phối qua CloudFront.
+- Xác định những tệp trình duyệt cần tải và những tệp phải giữ riêng tư.
 
 ### Công việc cần thực hiện trong tuần:
 
 | Thứ | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
 | :---: | :--- | :---: | :---: | :--- |
-| 2 | **Thiết kế nghiên cứu E1:** <br>&emsp; - Xem xét thiết kế nghiên cứu E1: phân đoạn, hiệu chuẩn độ tin cậy, độ bất định và đánh giá của con người | 07/12/2026 | 07/12/2026 | [Kho mã nguồn dự án](https://github.com/LUONGDUCTHINH/marstriage-ai) |
-| 3 | **Bản nghiên cứu và tăng cường bảo mật:** <br>&emsp; - Xem xét các commit ngày 08/12 về bản ứng viên nghiên cứu, hỗ trợ Linux ARM64 và tăng cường bảo mật thư viện phụ thuộc | 08/12/2026 | 08/12/2026 | [Bản ứng viên nghiên cứu E1](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/f45bf717e0c53c05d2f419512eb8e395c938b2a7) <br> [Môi trường chạy Linux ARM64](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/968293b06518cce6480cf0f7d19f1838e666309d) <br> [Tăng cường bảo mật container](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/79c3c82cb67181d3b85a53e0bde4ed9b861264a3) |
-| 4 | **Các tệp đầu ra E1:** <br>&emsp; - Tìm hiểu mười ba tệp đầu ra E1 <br>&emsp; - phân biệt độ bất định với rủi ro vật lý của địa hình | 09/12/2026 | 09/12/2026 | [Bản ứng viên nghiên cứu E1](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/f45bf717e0c53c05d2f419512eb8e395c938b2a7) <br> [Kho mã nguồn dự án](https://github.com/LUONGDUCTHINH/marstriage-ai) |
-| 5 | **API đánh giá và kiểm toán:** <br>&emsp; - Xem xét API đánh giá giới hạn theo chủ sở hữu, mặt nạ hiệu chỉnh và lịch sử kiểm toán | 10/12/2026 | 10/12/2026 | [Bản ứng viên nghiên cứu E1](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/f45bf717e0c53c05d2f419512eb8e395c938b2a7) |
-| 6 | **Kiểm chứng cục bộ và Terraform:** <br>&emsp; - Tìm hiểu kiểm thử Terraform và quy trình phát triển <br>&emsp; - xem xét các minh chứng bảo mật và tích hợp cục bộ | 11/12/2026 | 11/12/2026 | [Video 4](https://youtu.be/7xngnjfIlK4) <br> [Tăng cường bảo mật container](https://github.com/LUONGDUCTHINH/marstriage-ai/commit/79c3c82cb67181d3b85a53e0bde4ed9b861264a3) |
+| 2 | **Tệp giao diện:** <br>&emsp; - Xem bản demo cục bộ, lập danh sách tệp HTML, JavaScript và CSS cần tải lên S3. Loại trừ thông tin xác thực, trọng số mô hình và kết quả tác vụ. | 07/12/2026 | 07/12/2026 | [Kho mã nguồn dự án](https://github.com/LUONGDUCTHINH/marstriage-ai) <br> [Lưu trữ web trên S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteHosting.html) |
+| 3 | **Nguồn S3 riêng tư:** <br>&emsp; - So sánh website endpoint với bucket S3 thông thường dùng làm nguồn cho CloudFront. Xác định phương án hỗ trợ Origin Access Control (OAC). | 08/12/2026 | 08/12/2026 | [CloudFront OAC](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html) |
+| 4 | **Định tuyến yêu cầu:** <br>&emsp; - Vẽ đường đi của yêu cầu tải tệp JavaScript và yêu cầu tạo tác vụ đã xác thực. Phân biệt nơi xử lý từng yêu cầu. | 09/12/2026 | 09/12/2026 | [CloudFront OAC](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html) <br> [Kho mã nguồn dự án](https://github.com/LUONGDUCTHINH/marstriage-ai) |
+| 5 | **Quyền xem kết quả:** <br>&emsp; - Đối chiếu 7 tệp E0 với 13 tệp E1. Xác định kết quả mà giao diện E0 hiển thị được và lý do không lưu chúng trong bucket chứa trang web. | 10/12/2026 | 10/12/2026 | [Kho mã nguồn dự án](https://github.com/LUONGDUCTHINH/marstriage-ai) |
+| 6 | **Kế hoạch kiểm tra CloudFront:** <br>&emsp; - Ghi kết quả mong đợi cho ba phép thử: tải trang qua CloudFront, từ chối truy cập ẩn danh trực tiếp vào S3 và yêu cầu đăng nhập khi gọi API tác vụ. | 11/12/2026 | 11/12/2026 | [CloudFront OAC](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html) <br> [Kho mã nguồn dự án](https://github.com/LUONGDUCTHINH/marstriage-ai) |
 
 ### Kết quả đạt được tuần 8:
 
-- Nhóm đã tích hợp bản ứng viên nghiên cứu E1 và tăng cường bảo mật môi trường chạy ARM64 vào ngày 08/12.
-- Hiểu sự khác biệt giữa bảy đầu ra E0 và mười ba đầu ra E1, bao gồm mục đích của hiệu chuẩn.
-- Nhận thức rằng tăng cường bảo mật và kết quả kiểm thử cục bộ không đồng nghĩa với việc được phê duyệt triển khai đám mây.
+- Tôi phân biệt được tệp giao diện có thể công khai với ảnh đầu vào, tệp mô hình và kết quả cần giữ riêng tư.
+- Tôi giải thích được vì sao bucket nguồn vẫn có thể giữ riêng tư khi CloudFront phân phối trang web.
+- Tôi lập danh sách kiểm tra cho phương án lưu trữ web dự kiến và dùng bản demo E0 cục bộ làm căn cứ đối chiếu.
 
-### Video học tập
+### Đọc thêm
 
-**Complete Terraform Course — From Beginner to Pro (DevOps Directive)** — Kiểm thử và quy trình cộng tác về hạ tầng.
-
-{{< youtube 7xngnjfIlK4 >}}
+- [CloudFront OAC](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html)
+- [Lưu trữ web trên S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteHosting.html)
