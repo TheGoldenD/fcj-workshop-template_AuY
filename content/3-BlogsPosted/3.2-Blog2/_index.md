@@ -1,31 +1,35 @@
 ---
 title: "Blog 2"
-date: 2024-01-01
-weight: 1
+date: 2026-12-22
+weight: 2
 chapter: false
 pre: " <b> 3.2. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Note:** The information below is for reference purposes only. Please **do not copy verbatim** for your report, including this warning.
-{{% /notice %}}
 
-# SESSION POLICIES IN AMAZON EKS POD IDENTITY
+# Amazon Bedrock AgentCore: Connecting AI Agents to Tools with MCP
 
-Amazon EKS Pod Identity has recently added the session policies feature, allowing you to narrow IAM permissions flexibly and precisely for each pod without needing to create many separate IAM roles. This is an important step forward that helps apply the principle of least privilege more effectively in large-scale Kubernetes environments.
+AI agents need access to APIs and business systems to perform tasks. MCP standardizes this connection through a host, client and server, while Amazon Bedrock AgentCore provides components for deploying and operating tool integrations on AWS.
 
-Key points to know:
+### Key components
 
-* A session policy is an inline IAM policy specified when creating or updating a Pod Identity association.
-* Effective permissions = intersection between the IAM role permissions and the session policy → the session policy can only narrow permissions, not expand them.
-* Helps avoid over-permissioning when reusing a single IAM role for multiple workloads with different needs.
-* Supports both same-account and cross-account (via IAM role chaining).
-* Significantly reduces the number of IAM roles that need to be managed, helping avoid hitting IAM quota limits in large clusters.
-* Easily configured through the AWS Management Console, AWS CLI, or AWS SDK when creating an association between a Kubernetes ServiceAccount and an IAM role.
+- **AgentCore Gateway:** exposes existing REST APIs, Lambda functions or MCP servers through a unified MCP interface. API schemas can be stored in S3.
+- **AgentCore Runtime:** hosts custom MCP servers packaged as container images in Amazon ECR.
+- **Cognito and AgentCore Identity:** support inbound authentication and outbound credentials, respectively.
+- **MCP client:** discovers tools using `tools/list` and invokes them using `tools/call`.
+- **CloudWatch:** monitors requests, errors and latency.
 
-This feature is especially useful when you have many applications running on the same IAM role but need different permission restrictions (for example: one pod only reads a specific S3 bucket, another pod only calls certain APIs).
+### Benefits and considerations
 
-...Image...
+Gateway is useful for integrating existing tools quickly; Runtime suits custom logic. They can be combined but need not be used together for every request. Limit tool permissions, validate inputs, protect against prompt injection and require confirmation for sensitive actions.
 
-...Link...
+### Architecture diagram
 
-...Guide...
+![Amazon Bedrock AgentCore: Connecting AI Agents to Tools with MCP](../../images/3-BlogsPosted/blog-2-architecture.png)
+
+*Source: AWS – Generative AI Application Builder on AWS, MCP Server Use Case.*
+
+### References
+
+- AWS – Generative AI Application Builder on AWS, MCP Server Use Case (source article)
+
+**Post link:** [AWS Study Group VN](https://www.facebook.com/share/p/1E5WGguQUK/?)

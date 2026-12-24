@@ -1,31 +1,36 @@
 ---
 title: "Blog 1"
-date: 2024-01-01
+date: 2026-12-22
 weight: 1
 chapter: false
 pre: " <b> 3.1. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Note:** The information below is for reference purposes only. Please **do not copy verbatim** for your report, including this warning.
-{{% /notice %}}
 
-# SESSION POLICIES IN AMAZON EKS POD IDENTITY
+# AWS Data Transfer Hub: Automating Data Transfers on AWS
 
-Amazon EKS Pod Identity has recently added the session policies feature, allowing you to narrow IAM permissions flexibly and precisely for each pod without needing to create many separate IAM roles. This is an important step forward that helps apply the principle of least privilege more effectively in large-scale Kubernetes environments.
+AWS Data Transfer Hub centralizes the creation, monitoring and management of data transfer tasks across AWS accounts, Regions and supported cloud platforms. It supports both Amazon S3 objects and Amazon ECR container images.
 
-Key points to know:
+### Key components
 
-* A session policy is an inline IAM policy specified when creating or updating a Pod Identity association.
-* Effective permissions = intersection between the IAM role permissions and the session policy → the session policy can only narrow permissions, not expand them.
-* Helps avoid over-permissioning when reusing a single IAM role for multiple workloads with different needs.
-* Supports both same-account and cross-account (via IAM role chaining).
-* Significantly reduces the number of IAM roles that need to be managed, helping avoid hitting IAM quota limits in large clusters.
-* Easily configured through the AWS Management Console, AWS CLI, or AWS SDK when creating an association between a Kubernetes ServiceAccount and an IAM role.
+- **CloudFront, S3, Cognito and AppSync:** deliver the web interface, authenticate users and manage transfer requests through a GraphQL API.
+- **Lambda, Step Functions and CloudFormation:** validate requests, coordinate workflows and deploy transfer resources.
+- **S3 Transfer Engine:** EventBridge schedules transfers, SQS queues object-copy tasks, and EC2 workers copy data.
+- **ECR Transfer Engine:** Lambda identifies images, while ECS tasks on Fargate use Skopeo to transfer images between registries.
+- **DynamoDB and CloudWatch:** record transfer status and support monitoring.
 
-This feature is especially useful when you have many applications running on the same IAM role but need different permission restrictions (for example: one pod only reads a specific S3 bucket, another pod only calls certain APIs).
+### Benefits and considerations
 
-...Image...
+The solution reduces manual work in cloud migration, cross-Region synchronization and container distribution. Apply least-privilege IAM, encryption and cost monitoring. The EC2-based S3 engine means the overall solution is not entirely serverless.
 
-...Link...
+### Architecture diagram
 
-...Guide...
+![AWS Data Transfer Hub: Automating Data Transfers on AWS](../../images/3-BlogsPosted/blog-1-architecture.png)
+
+*Source: AWS Solutions Library – Guidance for Data Transfer Hub on AWS.*
+
+### References
+
+- [AWS Solutions Library](https://aws.amazon.com/solutions/)
+- [AWS Data Transfer Hub](https://github.com/awslabs/aws-data-transfer-hub)
+
+**Post link:** [AWS Study Group VN](https://www.facebook.com/share/p/1E8KuNfRxf/?)

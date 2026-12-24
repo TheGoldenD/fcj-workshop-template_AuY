@@ -1,22 +1,16 @@
 ---
-title: "Các bài blogs đã đăng"
-date: 2024-01-01
+title: "Các bài blog đã đăng"
+date: 2026-12-22
 weight: 3
 chapter: false
 pre: " <b> 3. </b> "
 ---
 
-{{% notice warning %}}  
-⚠️ **Lưu ý:** Các thông tin dưới đây chỉ nhằm mục đích tham khảo, vui lòng **không sao chép nguyên văn** cho bài báo cáo của bạn kể cả warning này.
-{{% /notice %}}
+### [Blog 1 - AWS DATA TRANSFER HUB: TỰ ĐỘNG HÓA TRUYỀN TẢI DỮ LIỆU TRÊN AWS](3.1-Blog1/)
+Bài viết giới thiệu AWS Data Transfer Hub, giải pháp quản lý tập trung và tự động hóa truyền tải đối tượng Amazon S3 và container image Amazon ECR giữa các tài khoản và Region. Nội dung trình bày quy trình truyền tải, hai cơ chế sao chép, giám sát, bảo mật và chi phí.
 
-Tại đây sẽ là phần liệt kê, giới thiệu các blogs mà các bạn đã đăng trên [AWS Study Group](https://www.facebook.com/groups/awsstudygroupfcj). Ví dụ:
+### [Blog 2 - AMAZON BEDROCK AGENTCORE: KẾT NỐI AI AGENT VỚI CÔNG CỤ BẰNG MCP](3.2-Blog2/)
+Bài viết giải thích cách Model Context Protocol (MCP) kết nối AI Agent với API và công cụ nghiệp vụ thông qua Amazon Bedrock AgentCore. Nội dung so sánh Gateway và Runtime, đồng thời trình bày xác thực, gọi công cụ và giám sát.
 
-###  [Blog 1 - SESSION POLICIES TRONG AMAZON EKS POD IDENTITY](3.1-Blog1/)
-Blog này giới thiệu Amazon EKS Pod Identity vừa bổ sung tính năng session policies, cho phép bạn thu hẹp quyền IAM một cách linh hoạt và chính xác cho từng pod mà không cần tạo thêm nhiều IAM roles riêng biệt. Đây là bước tiến quan trọng giúp áp dụng nguyên tắc least privilege hiệu quả hơn trong môi trường Kubernetes quy mô lớn.
-
-###  [Blog 2 - ...](3.2-Blog2/)
-Blog này giới thiệu Amazon EKS Pod Identity vừa bổ sung tính năng session policies, cho phép bạn thu hẹp quyền IAM một cách linh hoạt và chính xác cho từng pod mà không cần tạo thêm nhiều IAM roles riêng biệt. Đây là bước tiến quan trọng giúp áp dụng nguyên tắc least privilege hiệu quả hơn trong môi trường Kubernetes quy mô lớn.
-
-###  [Blog 3 - ...](3.3-Blog3/)
-Blog này giới thiệu Amazon EKS Pod Identity vừa bổ sung tính năng session policies, cho phép bạn thu hẹp quyền IAM một cách linh hoạt và chính xác cho từng pod mà không cần tạo thêm nhiều IAM roles riêng biệt. Đây là bước tiến quan trọng giúp áp dụng nguyên tắc least privilege hiệu quả hơn trong môi trường Kubernetes quy mô lớn.
+### [Blog 3 - HIỆN ĐẠI HÓA QUY TRÌNH KYC BẰNG AGENTIC AI VÀ AMAZON BEDROCK AGENTCORE](3.3-Blog3/)
+Bài viết tìm hiểu kiến trúc hướng sự kiện và đa tác tử trên AWS để hiện đại hóa quy trình Know Your Customer (KYC). Nội dung đề cập đến Amazon MSK, Lambda, AgentCore, truy xuất tri thức, tích hợp hệ thống tài chính, bảo mật và giám sát của con người.

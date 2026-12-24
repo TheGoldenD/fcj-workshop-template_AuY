@@ -1,31 +1,37 @@
 ---
 title: "Blog 3"
-date: 2024-01-01
-weight: 1
+date: 2026-12-22
+weight: 3
 chapter: false
 pre: " <b> 3.3. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Lưu ý:** Các thông tin dưới đây chỉ nhằm mục đích tham khảo, vui lòng **không sao chép nguyên văn** cho bài báo cáo của bạn kể cả warning này.
-{{% /notice %}}
 
-# SESSION POLICIES TRONG AMAZON EKS POD IDENTITY
+# Hiện đại hóa quy trình KYC bằng Agentic AI và Amazon Bedrock AgentCore
 
-Amazon EKS Pod Identity vừa bổ sung tính năng session policies, cho phép bạn thu hẹp quyền IAM một cách linh hoạt và chính xác cho từng pod mà không cần tạo thêm nhiều IAM roles riêng biệt. Đây là bước tiến quan trọng giúp áp dụng nguyên tắc least privilege hiệu quả hơn trong môi trường Kubernetes quy mô lớn.
+Know Your Customer (KYC) là quy trình xác minh danh tính và đánh giá rủi ro khách hàng. Kiến trúc hướng sự kiện kết hợp nhiều AI Agent có thể giảm thao tác thủ công và điều phối phân tích tài liệu, phát hiện gian lận và đánh giá tuân thủ.
 
-Các điểm chính cần nắm:
+### Quy trình hoạt động
 
-* Session policy là một IAM policy inline được chỉ định khi tạo hoặc cập nhật Pod Identity association.
-* Quyền hiệu quả = intersection (giao) giữa permissions của IAM role và session policy → session policy chỉ có thể thu hẹp, không thể mở rộng quyền.
-* Giúp tránh tình trạng over-permissioning khi reuse chung một IAM role cho nhiều workloads có nhu cầu khác nhau.
-* Hỗ trợ cả same-account và cross-account (qua IAM role chaining).
-* Giảm đáng kể số lượng IAM roles cần quản lý, tránh chạm giới hạn quota IAM trong cluster lớn.
-* Cấu hình dễ dàng qua AWS Management Console, AWS CLI hoặc AWS SDK khi tạo association giữa Kubernetes ServiceAccount và IAM role.
+- **Amazon MSK và AWS Lambda:** tiếp nhận sự kiện KYC, kiểm tra dữ liệu và kích hoạt AgentCore Runtime.
+- **Supervisor Agent:** điều phối năm Agent chuyên biệt về xác minh danh tính, phân tích tài liệu, phát hiện gian lận, tuân thủ và rủi ro, trải nghiệm khách hàng.
+- **Bedrock Knowledge Bases:** truy xuất chính sách KYC/AML bằng RAG, với tài liệu lưu trên S3 và chỉ mục vector trên OpenSearch Serverless.
+- **AgentCore Gateway, Identity và Memory:** kết nối công cụ nghiệp vụ, quản lý thông tin xác thực và lưu ngữ cảnh.
+- **DynamoDB và MSK:** lưu kết quả hồ sơ và phân phối sự kiện quyết định hoặc cảnh báo đến hệ thống liên quan.
 
-Tính năng này đặc biệt hữu ích khi bạn có nhiều ứng dụng chạy trên cùng một IAM role nhưng cần giới hạn quyền khác nhau (ví dụ: một pod chỉ đọc S3 bucket cụ thể, pod khác chỉ gọi một số API nhất định).
+### Lợi ích và lưu ý
 
-...Hình ảnh...
+Kiến trúc hỗ trợ xử lý song song, mở rộng và truy xuất căn cứ đánh giá. Cần mã hóa dữ liệu, giới hạn quyền truy cập, giám sát độ ổn định và chi phí, đồng thời yêu cầu chuyên viên xem xét hồ sơ rủi ro cao hoặc chưa đủ bằng chứng. AI hỗ trợ ra quyết định, không thay thế người chịu trách nhiệm.
 
-...Link...
+### Sơ đồ kiến trúc
 
-...Hướng dẫn...
+![Hiện đại hóa quy trình KYC bằng Agentic AI và Amazon Bedrock AgentCore](../../../images/3-BlogsPosted/blog-3-architecture.png)
+
+*Nguồn: AWS Architecture Blog – Modernizing KYC with AWS serverless solutions and agentic AI for financial services.*
+
+### Tài liệu tham khảo
+
+- AWS Architecture Blog – Modernizing KYC with AWS serverless solutions and agentic AI for financial services
+- [Amazon Bedrock AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/)
+- [Amazon Bedrock Knowledge Bases](https://docs.aws.amazon.com/bedrock/)
+
+**Link bài viết:** [AWS Study Group VN](https://www.facebook.com/share/p/1GtuCn62aP/?)

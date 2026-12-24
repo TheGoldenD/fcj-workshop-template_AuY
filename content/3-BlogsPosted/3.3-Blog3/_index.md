@@ -1,31 +1,37 @@
 ---
 title: "Blog 3"
-date: 2024-01-01
-weight: 1
+date: 2026-12-22
+weight: 3
 chapter: false
 pre: " <b> 3.3. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Note:** The information below is for reference purposes only. Please **do not copy verbatim** for your report, including this warning.
-{{% /notice %}}
 
-# SESSION POLICIES IN AMAZON EKS POD IDENTITY
+# Modernizing KYC with Agentic AI and Amazon Bedrock AgentCore
 
-Amazon EKS Pod Identity has recently added the session policies feature, allowing you to narrow IAM permissions flexibly and precisely for each pod without needing to create many separate IAM roles. This is an important step forward that helps apply the principle of least privilege more effectively in large-scale Kubernetes environments.
+Know Your Customer (KYC) verifies customer identity and assesses risk. An event-driven multi-agent architecture can help reduce manual processing and coordinate document analysis, fraud detection and compliance checks.
 
-Key points to know:
+### How it works
 
-* A session policy is an inline IAM policy specified when creating or updating a Pod Identity association.
-* Effective permissions = intersection between the IAM role permissions and the session policy → the session policy can only narrow permissions, not expand them.
-* Helps avoid over-permissioning when reusing a single IAM role for multiple workloads with different needs.
-* Supports both same-account and cross-account (via IAM role chaining).
-* Significantly reduces the number of IAM roles that need to be managed, helping avoid hitting IAM quota limits in large clusters.
-* Easily configured through the AWS Management Console, AWS CLI, or AWS SDK when creating an association between a Kubernetes ServiceAccount and an IAM role.
+- **Amazon MSK and AWS Lambda:** receive KYC events, validate data and trigger AgentCore Runtime.
+- **Supervisor Agent:** coordinates five specialist agents for identity verification, document analysis, fraud detection, compliance and risk, and customer experience.
+- **Bedrock Knowledge Bases:** retrieve relevant KYC/AML policies using RAG, with documents in S3 and a vector index in OpenSearch Serverless.
+- **AgentCore Gateway, Identity and Memory:** connect business tools, manage credentials and retain context.
+- **DynamoDB and MSK:** store case results and distribute decision events or alerts to downstream systems.
 
-This feature is especially useful when you have many applications running on the same IAM role but need different permission restrictions (for example: one pod only reads a specific S3 bucket, another pod only calls certain APIs).
+### Benefits and considerations
 
-...Image...
+The architecture supports parallel processing, scalability and traceability. Protect sensitive data with encryption and least-privilege access, monitor reliability and cost, and require human review for high-risk or uncertain cases. AI assists decision-making rather than replacing accountable reviewers.
 
-...Link...
+### Architecture diagram
 
-...Guide...
+![Modernizing KYC with Agentic AI and Amazon Bedrock AgentCore](../../images/3-BlogsPosted/blog-3-architecture.png)
+
+*Source: AWS Architecture Blog – Modernizing KYC with AWS serverless solutions and agentic AI for financial services.*
+
+### References
+
+- AWS Architecture Blog – Modernizing KYC with AWS serverless solutions and agentic AI for financial services
+- [Amazon Bedrock AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/)
+- [Amazon Bedrock Knowledge Bases](https://docs.aws.amazon.com/bedrock/)
+
+**Post link:** [AWS Study Group VN](https://www.facebook.com/share/p/1GtuCn62aP/?)
