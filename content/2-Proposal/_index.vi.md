@@ -36,49 +36,52 @@ Quy trình đề xuất có thể hỗ trợ người review ưu tiên ảnh kh�
 
 ### 3. Kiến trúc giải pháp
 
-Kiến trúc dự kiến hoạt động theo hướng sự kiện. Dashboard yêu cầu quyền upload thông qua API Gateway và Lambda. Ảnh được đưa lên S3 sẽ kích hoạt quy trình điều phối, tiền xử lý và gọi container inference. Kết quả và metadata được lưu để truy xuất và hiển thị trên dashboard.
+Giải pháp đề xuất áp dụng kiến trúc hướng sự kiện trên AWS để upload ảnh lớn và inference kéo dài không làm chặn API tương tác với người dùng. Thiết kế giữ EventBridge và Step Functions từ đề xuất ban đầu, đồng thời bổ sung Cognito, kiểm soát quyền sở hữu job và xử lý lỗi có kiểm soát. Region AWS và phương thức hosting frontend vẫn cần được chốt.
 
-**Sơ đồ kiến trúc đề xuất**
+**Sơ đồ kiến trúc**
 
-{{< mermaid >}}
-graph TD
-    U[Web Dashboard] --> A[API Gateway + Lambda]
-    A --> S[Amazon S3 - Input]
-    S --> E[EventBridge]
-    E --> W[Step Functions]
-    W --> P[Lambda Preprocessing]
-    P --> I[Lambda Container or ECS Fargate Inference]
-    I --> R[Amazon S3 - Results]
-    I --> D[DynamoDB - Job and Review Metadata]
-    R --> A
-    D --> A
-    A --> U
-    W --> C[CloudWatch Monitoring]
-    I --> C
-{{< /mermaid >}}
+![Kiến trúc AWS đề xuất cho MARSTRIAGE-AI](../../images/2-Proposal/mars-triage-aws-architecture.png)
 
+*Sơ đồ kiến trúc đề xuất sử dụng biểu tượng dịch vụ AWS, không phải danh sách tài nguyên đã triển khai. Mũi tên liền thể hiện yêu cầu, dữ liệu hoặc thứ tự workflow; mũi tên nét đứt thể hiện đường kiểm soát, truy cập hoặc xử lý lỗi.*
+
+#### Quy trình hoạt động end-to-end
+
+1. Người dùng đăng nhập thông qua Amazon Cognito user pool.
+2. Dashboard gọi API Gateway qua HTTPS với access token. JWT authorizer xác thực token; API Lambda kiểm tra quyền sở hữu job, tạo bản ghi job trên DynamoDB và trả về job ID cùng URL upload S3 có thời hạn ngắn.
+3. Trình duyệt upload ảnh được phép trực tiếp vào input bucket riêng tư qua presigned URL; dữ liệu ảnh không đi qua API Gateway.
+4. Sự kiện S3 Object Created được lọc bởi EventBridge rule giới hạn theo input bucket và prefix cho phép.
+5. EventBridge khởi chạy AWS Step Functions Standard workflow. Workflow kiểm tra job ID/định danh object và cập nhật trạng thái có điều kiện để tránh xử lý trùng lặp.
+6. Lambda thuộc bước tiền xử lý kiểm tra tệp thực tế, chuẩn bị dữ liệu inference và lưu dữ liệu trung gian trên S3 khi cần.
+7. Step Functions sử dụng tích hợp RunTask đồng bộ để khởi chạy ECS task trên AWS Fargate và chờ hoàn thành. Task lấy image đã được quản lý phiên bản từ ECR và đọc dữ liệu S3 được cấp quyền. Lambda container vẫn là phương án thay thế nếu benchmark chứng minh phù hợp.
+8. Inference task ghi segmentation mask và uncertainty map vào results bucket riêng tư. Workflow xác minh hoàn thành và lưu vị trí kết quả, phiên bản model, quyết định review và trạng thái vào DynamoDB.
+9. Dashboard định kỳ truy vấn API job đã xác thực và sử dụng presigned GET URL có quyền, thời hạn ngắn để lấy kết quả. Dữ liệu human review được lưu tách biệt với ground truth.
 
 #### Các dịch vụ AWS sử dụng
 
-| Dịch vụ | Mục đích dự kiến |
+| Dịch vụ AWS | Mục đích dự kiến |
 |---|---|
-| Amazon API Gateway và AWS Lambda | Cấp quyền upload, tạo job và cung cấp API truy vấn kết quả. |
-| Amazon S3 | Lưu ảnh gốc, segmentation mask và dữ liệu độ bất định. |
-| Amazon EventBridge và AWS Step Functions | Điều phối sự kiện xử lý và trạng thái workflow. |
-| AWS Lambda container hoặc Amazon ECS trên AWS Fargate | Thực hiện inference; lựa chọn runtime thông qua benchmark. |
-| Amazon DynamoDB | Lưu trạng thái job, phiên bản model, metadata kết quả và bản ghi review. |
-| Amazon ECR | Lưu container image theo phiên bản. |
-| Amazon CloudWatch | Thu thập log, metric và theo dõi lỗi, độ trễ. |
-| AWS IAM | Thực thi quyền tối thiểu và hỗ trợ CI/CD an toàn. |
-| Amazon Bedrock (tùy chọn) | Hỗ trợ diễn giải có căn cứ nếu MVP ổn định và ngân sách cho phép. |
+| Amazon Cognito | Xác thực người dùng và cấp token. |
+| Amazon API Gateway và AWS Lambda | Phân quyền yêu cầu, kiểm tra quyền sở hữu job, API upload, trạng thái và review. |
+| Amazon S3 | Lưu input, dữ liệu trung gian và kết quả riêng tư với mã hóa, quyền truy cập giới hạn và lifecycle. |
+| Amazon EventBridge | Định tuyến sự kiện upload S3 đã lọc tới workflow. |
+| AWS Step Functions | Điều phối bất đồng bộ, retry lỗi tạm thời và ghi trạng thái cuối. |
+| Amazon ECS và AWS Fargate | Chạy inference task container theo nhu cầu trong private subnet của VPC, không có IP công khai. |
+| Amazon ECR | Lưu image inference theo phiên bản. |
+| Amazon DynamoDB | Lưu job ID, chủ sở hữu, trạng thái, metadata kết quả và quyết định review. |
+| Amazon SQS | Nhận lỗi EventBridge gửi sự kiện tới target thông qua dead-letter queue (DLQ). |
+| Amazon CloudWatch | Thu thập log, metric API, workflow và inference; cảnh báo lỗi và job thất bại. |
+| AWS IAM và Amazon VPC | Tách quyền dịch vụ và giới hạn truy cập mạng của worker. |
+| Amazon Bedrock (tùy chọn) | Diễn giải kết quả có căn cứ sau khi MVP được kiểm chứng và ngân sách được duyệt. |
 
-#### Thiết kế thành phần
+#### Thiết kế thành phần theo AWS Well-Architected
 
-- **Tiếp nhận ảnh:** kiểm tra tệp tải lên và sử dụng S3 riêng tư với presigned URL.
-- **Phân vùng và độ bất định:** tạo dự đoán địa hình theo pixel và điểm hoặc bản đồ độ bất định.
-- **Quy trình review:** xác lập ngưỡng trên validation set; phân biệt tự động chấp nhận với trường hợp cần review.
-- **Dashboard:** hiển thị ảnh gốc, mask, heatmap, trạng thái job, phiên bản model và thời gian inference.
-- **Vận hành:** lưu bằng chứng xử lý, giám sát lỗi và sử dụng tài nguyên theo nhu cầu khi phù hợp.
+- **Bảo mật:** yêu cầu access token Cognito và kiểm tra quyền sở hữu job tại API; chặn truy cập S3 công khai, mã hóa object và metadata, dùng presigned URL ngắn hạn theo object, cấu hình CORS giới hạn và tách IAM Role tối thiểu cho API, workflow, ECS task và execution. Dùng GitHub Actions OIDC thay cho access key dài hạn.
+- **Độ tin cậy:** xác định trạng thái job (chờ upload, đang xử lý, thành công, cần review hoặc thất bại), claim job có điều kiện, retry giới hạn với backoff cho lỗi tạm thời và Catch ghi lỗi cuối. EventBridge DLQ xử lý lỗi gửi sự kiện; lỗi thực thi workflow phải có nhánh xử lý riêng.
+- **Mạng:** Fargate chạy trong private subnet và cấu hình đường truy cập cần thiết tới ECR, S3, CloudWatch Logs qua VPC endpoint hoặc NAT theo yêu cầu kết nối và chi phí. Worker không cần endpoint inbound công khai. Availability Zone và chi phí mạng sẽ được rà soát trước khi triển khai.
+- **Hiệu năng và chi phí:** lựa chọn Lambda container hay ECS Fargate theo bộ nhớ, kích thước model, thời gian chạy và chi phí đo thực tế. Truyền ảnh ngoài API, chỉ inference theo nhu cầu, giới hạn concurrency và áp dụng quy tắc lưu giữ.
+- **Vận hành:** sử dụng log có cấu trúc kèm job ID, CloudWatch metric và alarm, container theo phiên bản, triển khai có thể tái lập và smoke test. Ghi nhận tỷ lệ job thành công, độ trễ và tỷ lệ review, thiết lập cleanup và rollback.
+
+**Tài liệu kiến trúc:** [AWS Serverless Applications Lens](https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/general-design-principles.html) · [API Gateway JWT authorizers](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-jwt-authorizer.html) · [Tích hợp Step Functions với ECS/Fargate](https://docs.aws.amazon.com/step-functions/latest/dg/connect-ecs.html) · [ECS VPC endpoints](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/vpc-endpoints.html). Biểu tượng: [AWS Labs AWS Icons for PlantUML](https://github.com/awslabs/aws-icons-for-plantuml).
 
 ### 4. Triển khai kỹ thuật
 
@@ -123,7 +126,9 @@ Bản đề xuất ban đầu chưa cung cấp Region chính thức, lưu lượ
 |---|---|
 | S3 | Dung lượng ảnh, kết quả, request và truyền dữ liệu. |
 | API Gateway và Lambda | Lượng API, bộ nhớ và thời gian chạy function. |
-| EventBridge và Step Functions | Số sự kiện và số lần chuyển trạng thái workflow. |
+| EventBridge, Step Functions và SQS DLQ | Số sự kiện, chuyển trạng thái và request hàng đợi. |
+| Cognito | Số người dùng hoạt động và các tính năng xác thực. |
+| VPC | Chi phí VPC endpoint hoặc NAT và truyền dữ liệu nếu cần. |
 | Lambda container hoặc ECS Fargate | Workload inference, bộ nhớ, CPU và thời gian xử lý mỗi ảnh. |
 | DynamoDB | Bản ghi job/review, request đọc ghi và lưu trữ. |
 | ECR và CloudWatch | Lưu container image, log, metric và thời gian lưu giữ. |

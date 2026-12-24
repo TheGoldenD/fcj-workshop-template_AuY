@@ -36,49 +36,52 @@ The proposed workflow can help reviewers prioritize difficult images, improve tr
 
 ### 3. Solution Architecture
 
-The planned architecture is event-driven. The dashboard requests an authorized upload through API Gateway and Lambda. An image uploaded to S3 triggers an orchestration workflow, which preprocesses the input and invokes the inference container. Results and metadata are stored for retrieval and displayed in the dashboard.
+The proposed solution follows an event-driven AWS architecture so that large image uploads and time-consuming inference do not block the user-facing API. The initial design retains EventBridge and Step Functions; Cognito, explicit job authorization and controlled failure handling are recommended additions. The AWS Region and frontend hosting option remain to be confirmed.
 
-**Proposed architecture**
+**Architecture**
 
-{{< mermaid >}}
-graph TD
-    U[Web Dashboard] --> A[API Gateway + Lambda]
-    A --> S[Amazon S3 - Input]
-    S --> E[EventBridge]
-    E --> W[Step Functions]
-    W --> P[Lambda Preprocessing]
-    P --> I[Lambda Container or ECS Fargate Inference]
-    I --> R[Amazon S3 - Results]
-    I --> D[DynamoDB - Job and Review Metadata]
-    R --> A
-    D --> A
-    A --> U
-    W --> C[CloudWatch Monitoring]
-    I --> C
-{{< /mermaid >}}
+![Proposed MARSTRIAGE-AI AWS architecture](../images/2-Proposal/mars-triage-aws-architecture.png)
 
+*Proposed architecture using AWS service icons; not a deployed-resource inventory. Solid arrows indicate requests, data or workflow sequence. Dashed arrows indicate control, access or failure paths.*
+
+#### End-to-End Workflow
+
+1. The user signs in through an Amazon Cognito user pool.
+2. The dashboard calls API Gateway over HTTPS using an access token. The JWT authorizer validates the token; an API Lambda function checks job ownership, creates a DynamoDB job record and returns a job ID and short-lived S3 upload URL.
+3. The browser uploads the permitted image directly to the private input bucket using the presigned URL; image data does not pass through API Gateway.
+4. An S3 Object Created event is matched by an EventBridge rule restricted to the input bucket and approved prefix.
+5. EventBridge starts an AWS Step Functions Standard workflow. The workflow checks the job ID/object identity and uses conditional state updates to prevent duplicate processing.
+6. A Lambda preprocessing state validates the actual file and prepares the inference input, storing intermediate data in S3 where required.
+7. Step Functions starts an ECS task on AWS Fargate using the synchronous RunTask integration and waits for completion. The task pulls the versioned image from ECR and reads the authorized S3 input. A Lambda container remains an alternative if benchmarks justify it.
+8. The inference task writes the segmentation mask and uncertainty map to the private results bucket. The workflow validates completion and records output locations, model version, review decision and status in DynamoDB.
+9. The dashboard polls the authenticated job API and uses authorized, short-lived presigned GET URLs to retrieve results. Human review updates are stored separately from ground truth.
 
 #### AWS Services Used
 
-| Service | Planned purpose |
+| AWS service | Planned purpose |
 |---|---|
-| Amazon API Gateway and AWS Lambda | Provide upload authorization, job creation and results APIs. |
-| Amazon S3 | Store original images, segmentation masks and uncertainty outputs. |
-| Amazon EventBridge and AWS Step Functions | Coordinate processing events and workflow state. |
-| AWS Lambda container or Amazon ECS on AWS Fargate | Perform inference; choose the runtime through benchmarking. |
-| Amazon DynamoDB | Store job status, model version, results metadata and review records. |
-| Amazon ECR | Store versioned container images. |
-| Amazon CloudWatch | Collect logs and metrics and monitor failures and latency. |
-| AWS IAM | Enforce least-privilege permissions and support secure CI/CD access. |
-| Amazon Bedrock (optional) | Provide grounded explanations only if the MVP is stable and budget permits. |
+| Amazon Cognito | Authenticate users and issue tokens. |
+| Amazon API Gateway and AWS Lambda | Authorize requests, validate job ownership and provide upload, job-status and review APIs. |
+| Amazon S3 | Store inputs, intermediates and results privately with encryption, scoped access and lifecycle rules. |
+| Amazon EventBridge | Route filtered S3 upload events to the workflow. |
+| AWS Step Functions | Orchestrate durable asynchronous execution, retry transient errors and record final job state. |
+| Amazon ECS and AWS Fargate | Run a containerized inference task on demand in private VPC subnet(s), without a public IP. |
+| Amazon ECR | Store versioned inference images. |
+| Amazon DynamoDB | Store job identifiers, ownership, states, results metadata and review decisions. |
+| Amazon SQS | Receive EventBridge target-delivery failures in a dead-letter queue (DLQ). |
+| Amazon CloudWatch | Collect API, workflow and inference logs and metrics; alert on errors and failed jobs. |
+| AWS IAM and Amazon VPC | Isolate service permissions and restrict worker network access. |
+| Amazon Bedrock (optional) | Grounded result explanation, only after MVP validation and cost approval. |
 
-#### Component Design
+#### Component Design and AWS Well-Architected Considerations
 
-- **Image intake:** validate uploaded files and use private S3 storage with presigned URLs.
-- **Segmentation and uncertainty:** produce pixel-level terrain predictions and an uncertainty score or map.
-- **Review workflow:** set a threshold using validation data; distinguish automatic acceptance from cases needing review.
-- **Dashboard:** display original image, mask, heatmap, job status, model version and inference time.
-- **Operations:** retain processing evidence, monitor errors and use on-demand resources where suitable.
+- **Security:** require Cognito access tokens and API-side ownership checks; block public S3 access, encrypt objects and metadata, use short-lived object-specific presigned URLs, configure restricted CORS and separate least-privilege API, workflow, ECS task and execution roles. Use GitHub Actions OIDC instead of long-lived access keys.
+- **Reliability:** use an explicit state model (awaiting upload, processing, succeeded, review required or failed), conditional job claims, bounded retries with backoff for transient failures, and Catch paths that record terminal failures. The EventBridge DLQ is for delivery failures; workflow execution failures require their own error-handling path.
+- **Network:** run Fargate tasks in private subnet(s) and configure required access to ECR, S3 and CloudWatch Logs using VPC endpoints or NAT, depending on cost and connectivity requirements. No inbound public worker endpoint is required. Availability Zone selection and network costs will be reviewed before deployment.
+- **Performance and cost:** choose Lambda container versus ECS Fargate based on memory, model size, execution duration and measured cost. Keep image transfer outside the API, run inference only on demand, cap concurrency and apply retention rules.
+- **Operational excellence:** use structured logs with job IDs, CloudWatch metrics and alarms, versioned containers, reproducible deployment and smoke tests. Record job success rate, execution latency and review rate, and establish cleanup and rollback procedures.
+
+**Architecture references:** [AWS Serverless Applications Lens](https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/general-design-principles.html) · [API Gateway JWT authorizers](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-jwt-authorizer.html) · [Step Functions ECS/Fargate integration](https://docs.aws.amazon.com/step-functions/latest/dg/connect-ecs.html) · [ECS VPC endpoints](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/vpc-endpoints.html). Diagram icons: [AWS Labs AWS Icons for PlantUML](https://github.com/awslabs/aws-icons-for-plantuml).
 
 ### 4. Technical Implementation
 
@@ -123,7 +126,9 @@ The original proposal did not supply a confirmed region, traffic estimate or AWS
 |---|---|
 | S3 | Image and result storage, requests and data transfer. |
 | API Gateway and Lambda | API volume, function memory and execution duration. |
-| EventBridge and Step Functions | Events and workflow state transitions. |
+| EventBridge, Step Functions and SQS DLQ | Events, workflow state transitions and queue requests. |
+| Cognito | Active users and authentication features. |
+| VPC | VPC endpoints or NAT and data processing, if required. |
 | Lambda container or ECS Fargate | Inference workload, memory, CPU and runtime per image. |
 | DynamoDB | Job and review records, read/write requests and storage. |
 | ECR and CloudWatch | Image storage, logs, metrics and retention. |
