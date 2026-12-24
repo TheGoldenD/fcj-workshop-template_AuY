@@ -1,40 +1,35 @@
 ---
 title: "Tự đánh giá"
-date: 2024-01-01
+date: 2026-12-24
 weight: 6
 chapter: false
 pre: " <b> 6. </b> "
 ---
 
-{{% notice warning %}}
-⚠️ **Lưu ý:** Các thông tin dưới đây chỉ nhằm mục đích tham khảo, vui lòng **không sao chép nguyên văn** cho bài báo cáo của bạn kể cả warning này.
-{{% /notice %}}
+Từ khi bắt đầu thực tập trong chương trình First Cloud AI Journey (FCAJ) vào ngày 23/10/2026, em đã có cơ hội tìm hiểu các dịch vụ AWS và cách ứng dụng vào dự án **MARSTRIAGE-AI**. Quá trình thực tập giúp em kết nối kiến thức lý thuyết với kiến trúc cloud, suy luận AI, tích hợp hệ thống và viết tài liệu kỹ thuật.
 
-Trong suốt thời gian thực tập tại **[Tên công ty/tổ chức]** từ **[ngày bắt đầu]** đến **[ngày kết thúc]**, tôi đã có cơ hội học hỏi, rèn luyện và áp dụng kiến thức đã được trang bị tại trường vào môi trường làm việc thực tế.  
-Tôi đã tham gia **[mô tả ngắn gọn dự án hoặc công việc chính]**, qua đó cải thiện kỹ năng **[liệt kê kỹ năng: lập trình, phân tích, viết báo cáo, giao tiếp…]**.  
+Thông qua làm việc nhóm, tự học và tham gia các sự kiện cộng đồng, em tự tin hơn trong việc tiếp thu công nghệ mới và hoàn thành nhiệm vụ được giao. Tuy nhiên, em vẫn cần cải thiện kiến thức chuyên môn, tính chủ động, kỹ năng giao tiếp và khả năng giải quyết vấn đề.
 
-Về tác phong, tôi luôn cố gắng hoàn thành tốt nhiệm vụ, tuân thủ nội quy, và tích cực trao đổi với đồng nghiệp để nâng cao hiệu quả công việc.
+Bảng dưới đây thể hiện kết quả tự đánh giá của em trong quá trình thực tập.
 
-Để phản ánh một cách khách quan quá trình thực tập, tôi xin tự đánh giá bản thân dựa trên các tiêu chí dưới đây:
-
-
-| STT | Tiêu chí                            | Mô tả                                                                                            | Tốt | Khá | Trung bình |
-| --- | ----------------------------------- | ------------------------------------------------------------------------------------------------ | --- | --- | ---------- |
-| 1   | **Kiến thức và kỹ năng chuyên môn** | Hiểu biết về ngành, áp dụng kiến thức vào thực tế, kỹ năng sử dụng công cụ, chất lượng công việc | ✅   | ☐   | ☐          |
-| 2   | **Khả năng học hỏi**                | Tiếp thu kiến thức mới, học hỏi nhanh                                                            | ☐   | ✅   | ☐          |
-| 3   | **Chủ động**                        | Tự tìm hiểu, nhận nhiệm vụ mà không chờ chỉ dẫn                                                  | ✅   | ☐   | ☐          |
-| 4   | **Tinh thần trách nhiệm**           | Hoàn thành công việc đúng hạn, đảm bảo chất lượng                                                | ✅   | ☐   | ☐          |
-| 5   | **Kỷ luật**                         | Tuân thủ giờ giấc, nội quy, quy trình làm việc                                                   | ☐   | ☐   | ✅          |
-| 6   | **Tính cầu tiến**                   | Sẵn sàng nhận feedback và cải thiện bản thân                                                     | ☐   | ✅   | ☐          |
-| 7   | **Giao tiếp**                       | Trình bày ý tưởng, báo cáo công việc rõ ràng                                                     | ☐   | ✅   | ☐          |
-| 8   | **Hợp tác nhóm**                    | Làm việc hiệu quả với đồng nghiệp, tham gia nhóm                                                 | ✅   | ☐   | ☐          |
-| 9   | **Ứng xử chuyên nghiệp**            | Tôn trọng đồng nghiệp, đối tác, môi trường làm việc                                              | ✅   | ☐   | ☐          |
-| 10  | **Tư duy giải quyết vấn đề**        | Nhận diện vấn đề, đề xuất giải pháp, sáng tạo                                                    | ☐   | ✅   | ☐          |
-| 11  | **Đóng góp vào dự án/tổ chức**      | Hiệu quả công việc, sáng kiến cải tiến, ghi nhận từ team                                         | ✅   | ☐   | ☐          |
-| 12  | **Tổng thể**                        | Đánh giá chung về toàn bộ quá trình thực tập                                                     | ✅   | ☐   | ☐          |
+| STT | Tiêu chí | Mô tả | Tốt | Khá | Trung bình |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **Kiến thức và kỹ năng chuyên môn** | Vận dụng kiến thức, sử dụng công cụ AWS và đảm bảo chất lượng công việc. | ☐ | ✅ | ☐ |
+| 2 | **Khả năng học hỏi** | Tiếp thu khái niệm mới và rèn luyện kỹ năng chưa thành thạo. | ✅ | ☐ | ☐ |
+| 3 | **Chủ động** | Chủ động xác định nhiệm vụ, tìm hiểu và đề xuất hướng giải quyết. | ☐ | ✅ | ☐ |
+| 4 | **Tinh thần trách nhiệm** | Hoàn thành nhiệm vụ đúng hạn và chịu trách nhiệm về chất lượng. | ✅ | ☐ | ☐ |
+| 5 | **Kỷ luật** | Tuân thủ thời gian, cam kết và quy trình làm việc. | ✅ | ☐ | ☐ |
+| 6 | **Tính cầu tiến** | Tiếp nhận góp ý và cải thiện bản thân. | ✅ | ☐ | ☐ |
+| 7 | **Giao tiếp** | Trình bày ý tưởng và cập nhật tiến độ rõ ràng. | ☐ | ✅ | ☐ |
+| 8 | **Hợp tác nhóm** | Phối hợp hiệu quả và hỗ trợ các thành viên trong nhóm. | ✅ | ☐ | ☐ |
+| 9 | **Ứng xử chuyên nghiệp** | Tôn trọng mọi người và giữ tác phong phù hợp trong công việc. | ✅ | ☐ | ☐ |
+| 10 | **Tư duy giải quyết vấn đề** | Phân tích vấn đề, so sánh phương án và lựa chọn giải pháp phù hợp. | ☐ | ✅ | ☐ |
+| 11 | **Đóng góp vào dự án/tổ chức** | Đóng góp công việc thiết thực cho mục tiêu chung của dự án. | ✅ | ☐ | ☐ |
+| 12 | **Tổng thể** | Đánh giá kết quả trong suốt quá trình thực tập. | ✅ | ☐ | ☐ |
 
 ### Cần cải thiện
 
-* Nâng cao tính kỹ luật, chấp hành nghiêm chỉnh nội quy của công ty hoặc bất kỳ trong một tổ chức nào
-* Cải thiện trong cách tư duy giải quyết vấn đề
-* Học cách giao tiếp tốt hơn trong giao tiếp hằng ngày và trong công việc, xử lý tình huống
+- **Kiến thức và kỹ năng chuyên môn:** nâng cao kiến thức AWS thông qua thực hành và phân tích kiến trúc.
+- **Tính chủ động:** sớm xác định công việc tiếp theo và trao đổi khi phát hiện vấn đề có thể ảnh hưởng tiến độ nhóm.
+- **Giao tiếp:** cập nhật tiến độ ngắn gọn và trình bày lý do lựa chọn giải pháp kỹ thuật rõ ràng hơn.
+- **Tư duy giải quyết vấn đề:** rèn luyện phương pháp debug có hệ thống, phân tích nguyên nhân gốc rễ và so sánh các phương án.
