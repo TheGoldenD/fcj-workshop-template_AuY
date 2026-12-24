@@ -46,6 +46,10 @@ The proposed solution follows an event-driven AWS architecture so that large ima
 
 #### End-to-End Workflow
 
+![Proposed end-to-end workflow](../images/2-Proposal/mars-triage-end-to-end-workflow.png)
+
+*Figure: Proposed end-to-end workflow, from authentication and image upload to inference results and human review.*
+
 1. The user signs in through an Amazon Cognito user pool.
 2. The dashboard calls API Gateway over HTTPS using an access token. The JWT authorizer validates the token; an API Lambda function checks job ownership, creates a DynamoDB job record and returns a job ID and short-lived S3 upload URL.
 3. The browser uploads the permitted image directly to the private input bucket using the presigned URL; image data does not pass through API Gateway.

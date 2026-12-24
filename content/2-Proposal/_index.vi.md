@@ -46,6 +46,10 @@ Giải pháp đề xuất áp dụng kiến trúc hướng sự kiện trên AWS
 
 #### Quy trình hoạt động end-to-end
 
+![Quy trình hoạt động end-to-end đề xuất](../../images/2-Proposal/mars-triage-end-to-end-workflow.png)
+
+*Hình: Quy trình đề xuất từ xác thực và tải ảnh đến kết quả inference và kiểm tra bởi con người.*
+
 1. Người dùng đăng nhập thông qua Amazon Cognito user pool.
 2. Dashboard gọi API Gateway qua HTTPS với access token. JWT authorizer xác thực token; API Lambda kiểm tra quyền sở hữu job, tạo bản ghi job trên DynamoDB và trả về job ID cùng URL upload S3 có thời hạn ngắn.
 3. Trình duyệt upload ảnh được phép trực tiếp vào input bucket riêng tư qua presigned URL; dữ liệu ảnh không đi qua API Gateway.
