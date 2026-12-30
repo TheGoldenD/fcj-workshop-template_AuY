@@ -1,38 +1,35 @@
 ---
-title: "Configure Amazon CloudWatch Monitoring"
+title: "Monitoring with Amazon CloudWatch"
 weight: 6
 chapter: false
 pre: " <b> 5.6. </b> "
 ---
 
-What happened to the image you uploaded? Use CloudWatch logs and metrics to find the last completed step, then check whether the worker stopped and the next job can start.
+The dashboard, worker and dispatcher report different milestones. CloudWatch logs show when the worker saved a prediction, while the ECS task record and the DynamoDB slot explain when the next request could start.
 
 [Logs](#part-5-6-1) · [Metrics and alarms](#part-5-6-2) · [Busy slot](#part-5-6-3)
 
-## 5.6.1 Find the job in CloudWatch Logs {#part-5-6-1}
+## 5.6.1 Job history in CloudWatch Logs {#part-5-6-1}
 
-If the dashboard shows no result, note the job ID and submission time before trying anything else. Don’t submit a second image while you investigate.
+The API, dispatcher and worker share the job ID. The dispatcher also records the ECS task ID, which links startup events to the job even before the worker receives its SQS message. The timeline below uses UTC.
 
-![Check the API, dispatcher, ECS task, worker logs, DynamoDB status and S3 manifest for the same job.](../../images/5-Workshop/guides/trace-results-en.svg)
+![Figure 5.6.1. The arrows show how records relate during diagnosis, rather than the order of AWS service calls.](../../images/5-Workshop/guides/trace-results-en.svg)
 
-*Figure 5.6.1. Read the arrows as a checklist, not as service calls. If a record is missing, verify the time window and identifiers before moving on.*
+*Figure 5.6.1. The arrows show how records relate during diagnosis, rather than the order of AWS service calls.*
 
-1. In **CloudWatch → Logs → Log groups**, choose Sydney and set the time window to UTC. Record the job ID privately. Use the same alias in each shared screenshot.
-2. Find the Review API, dispatcher, observer (`deadline`) and worker groups. Match the worker log stream to the task ID from the dispatcher. In the example, worker and observer logs remain available for seven days and API and dispatcher logs for fourteen.
+![The worker and observer logs have a seven-day retention period. The API and dispatcher logs remain available for fourteen days.](../../images/5-Workshop/console/log-groups.jpg)
 
-![CloudWatch log group retention](../../images/5-Workshop/console/log-groups.jpg)
+*The worker and observer logs have a seven-day retention period. The API and dispatcher logs remain available for fourteen days.*
 
-*Check the retention period before treating a missing log as a failed request.*
+![The recorded worker stream ends at 09:16:51 UTC. The task ID distinguishes it from nearby runs.](../../images/5-Workshop/console/worker-streams.jpg)
 
-![Worker log streams in UTC](../../images/5-Workshop/console/worker-streams.jpg)
+*The recorded worker stream ends at 09:16:51 UTC. The task ID distinguishes it from nearby runs.*
 
-*For the recorded run, open the worker stream with the last event at 09:16:51 UTC. For a new run, use the task ID rather than the newest stream.*
+![The worker logged a successful job and a batch of one message. The archive provides separate evidence of delivery.](../../images/5-Workshop/console/worker-events.jpg)
 
-![Worker success and batch summary](../../images/5-Workshop/console/worker-events.jpg)
+*The worker logged a successful job and a batch of one message. The archive provides separate evidence of delivery.*
 
-*The worker logged “Job succeeded” and reported one message. Check the manifest separately to confirm the browser can retrieve the complete result.*
-
-In **Logs Insights**, select the log groups for this job and replace `JOB_ID_HERE` with the real ID in your private session. Start with the first event and note the last step you can confirm.
+The first Logs Insights query lists the events for a single job in chronological order. Startup errors before the worker reads the queue may appear only in the task stream.
 
 ```text
 fields @timestamp, @logStream, @message
@@ -41,7 +38,7 @@ fields @timestamp, @logStream, @message
 | limit 100
 ```
 
-If the query returns nothing, check the Region, time zone and retention period. Open the task’s log stream without the ID filter. Startup errors can occur before the worker knows the job ID. The next query counts matching **log lines** by stream, event type and five-minute interval. Retries may produce several lines for one job.
+The second query counts matching log lines in five-minute intervals. One job can produce multiple lines, particularly during a retry.
 
 ```text
 fields @timestamp, @logStream, @message
@@ -50,40 +47,32 @@ fields @timestamp, @logStream, @message
 | stats count(*) as events by bin(5m), @logStream, eventType
 ```
 
-## 5.6.2 Compare metrics and plan alarms {#part-5-6-2}
+## 5.6.2 Recorded metrics and proposed alarms {#part-5-6-2}
 
-1. In **Metrics → Lambda**, select one function. Compare the sums of `Errors` and `Throttles` with the average `Duration` for the same interval.
-2. In **SQS**, check `ApproximateAgeOfOldestMessage` and the visible count in the dead-letter queue. If the backlog grows, look for a failed dispatch or a task that stopped before polling.
-3. Compare the timestamps for the same job in the API, dispatcher, observer and worker logs. A successful Lambda invocation alone does not tell you whether the worker saved a result.
+The dispatcher waits for the ECS task, so its duration includes more than model execution. The observer runs every minute while On-demand is active, even when the queue is empty. Its invocation count cannot represent the number of images processed.
 
-![Dispatcher invocation count and duration](../../images/5-Workshop/console/dispatcher.jpg)
+![The dispatcher’s duration includes the time it spent waiting for ECS.](../../images/5-Workshop/console/dispatcher.jpg)
 
-*The dispatcher waits for ECS. Its duration includes time outside the model.*
+*The dispatcher’s duration includes the time it spent waiting for ECS.*
 
-![Scheduled observer invocations in CloudWatch](../../images/5-Workshop/console/deadline.jpg)
+![The scheduled observer ran independently of new submissions.](../../images/5-Workshop/console/deadline.jpg)
 
-*The `deadline` function runs on a schedule, including when no image is waiting. Its invocation count is not an image count.*
+*The scheduled observer ran independently of new submissions.*
 
 | Lambda | Invocations | Mean duration | Errors | Throttles |
 |---|---:|---:|---:|---:|
 | Dispatcher | 5 | 71.461 s | 0 | 0 |
 | Deadline | 179 | 430 ms | 0 | 0 |
 
-The two screenshots cover different time windows. Read each row independently. A Lambda function can return a busy response without reporting a runtime error. To measure how long a reviewer waited, use the browser timestamps in [5.7](../5.7-system-integration-and-testing/#part-5-7-5).
+The screenshots cover different time windows. Neither function reported errors or throttling in its own window. A normal invocation can still return a busy response, so these counts cannot establish that every submission succeeded.
 
-**Optional exercise:** In **CloudWatch → Alarms → Create alarm**, preview one metric and record the resource, statistic, evaluation period and intended recipient. The examples below are suggestions. You do not need to create a live alarm.
+**Proposed alarms.** Lambda `Errors` and `Throttles` would identify function failures. The age of the oldest SQS message would highlight delays, and a visible DLQ message would indicate a delivery problem. A separate signal for an unconfirmed stop would cover the case where the worker finishes but the slot stays occupied. The records do not confirm that these alarms were deployed.
 
-- Lambda `Errors` and `Throttles` — inspect sums per function. Start with an alert on one error during a monitored demo window.
-- Main queue — compare the age of the oldest message with normal dispatch time. For the DLQ, investigate any visible message.
-- Deadline — publish a separate signal for an unconfirmed stop and test the notification path with a controlled event. Record who checks the matching task.
+## 5.6.3 Worker success and slot availability {#part-5-6-3}
 
-## 5.6.3 Find out why the dashboard still says busy {#part-5-6-3}
-
-The reviewer sees a result, yet the next request reports a busy slot. Match the job ID to its ECS task ARN. Compare the worker’s success event, the ECS `STOPPED` timestamp and the slot’s `FINISHED` update. A short delay between the events is expected. If the task has stopped and the slot remains `SPENT`, preserve both records and ask the operator to reconcile them.
+The worker logs success before ECS reports `STOPPED` and the dispatcher records `FINISHED`. A short gap is consistent with normal shutdown. A slot that stays `SPENT` after the matching task stops indicates that the dispatcher has yet to reconcile the two records.
 
 In the recorded **E1.73** run, the RC8 startup check passed at 09:16:45.861 UTC. The worker logged success at 09:16:51.859 UTC. These events are **5.998 seconds** apart. That interval includes worker activity between the two log entries and excludes provisioning and shutdown. It does not measure inference alone.
-
-For the handover, include the UTC interval, job alias, last successful step, first missing signal and the next read-only check. Avoid including access tokens, signed URLs or raw personal identifiers in exported screenshots.
 
 **E1.72 background references**
 

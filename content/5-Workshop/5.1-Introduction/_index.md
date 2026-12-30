@@ -7,9 +7,9 @@ pre: " <b> 5.1. </b> "
 
 ## 5.1.1 AWS environment overview {#part-5-1-1}
 
-You’ll follow one Mars rover image through AWS and compare the predicted mask with the original photo. Start with the services below, then use the diagram to trace the upload, prediction and download.
+MarsTriage AI divides a Mars rover photograph into four terrain classes. In the AWS version, the browser handles image selection and review, while a short-lived Fargate task runs the model. The job ID links the photograph to the prediction, the worker logs and the result archive.
 
-Select **Asia Pacific (Sydney)** (`ap-southeast-2`). Use the prefix `marstriage-ai-e1-dev-` to find the project resources in the console. The Lambda function called **Observer** in the architecture diagram appears as `deadline`.
+The E1.73 environment ran in **Asia Pacific (Sydney)** (`ap-southeast-2`). Project resources use the prefix `marstriage-ai-e1-dev-`. The function labeled *Observer* in the architecture diagram is the `deadline` Lambda function.
 
 | AWS resource | Name / configuration | Purpose |
 |---|---|---|
@@ -27,11 +27,9 @@ Select **Asia Pacific (Sydney)** (`ap-southeast-2`). Use the prefix `marstriage-
 | **AWS IAM** | `worker-execution` · `worker-task` | Separates image pull and logging permissions from access to data and queues. |
 | **Amazon CloudWatch Logs** | `/ecs/marstriage-ai-e1-dev/worker` | Retains worker logs for seven days so reviewers can trace a job. |
 
-Allow about 20 minutes for the example or 45–60 minutes to trace a run in a prepared environment. Review the [cost estimate](../5.8-cleanup-and-cost-management/) before running on AWS.
-
 ## 5.1.2 From sign-in to results {#part-5-1-2}
 
-Start at **Web browser**. Follow the blue arrows to see where the image and results travel. Then follow the black arrows to see who authorizes the request, queues the job and starts the worker. The dashed arrows show how the observer monitors the task even if the browser closes.
+The browser sends requests to the API but transfers the image and results directly through Amazon S3. The blue arrows show these file transfers. The dashed lines show how the observer continues to monitor the task even after the browser closes.
 
 ![Nine steps from Cognito sign-in to ECS inference and S3 results](../../images/5-Workshop/guides/end-to-end-workflow.png)
 
@@ -47,40 +45,25 @@ Start at **Web browser**. Follow the blue arrows to see where the image and resu
 8. **The worker** polls SQS and conditionally claims the job in DynamoDB. If the job has already succeeded, the worker skips inference.
 9. **The worker** reads the verified S3 version, runs SegFormer-B0 and saves the 13 outputs and `completed.json` in S3. It records success in DynamoDB before deleting the SQS message.
 
-**Review the result.** The browser polls the API. After the API checks ownership, the browser downloads the results from S3 and verifies their checksums.
+The dashboard polls the API for status. A job can already be `SUCCEEDED` while its container is shutting down. The dispatcher releases the shared slot only after the [corresponding task stops](../5.5-ecs-fargate/#part-5-5-4). This explains why a reviewer can see a result before the next submission is possible.
 
-**Why does the dashboard still say busy?** The worker may report `SUCCEEDED` before its container exits. The dispatcher waits for the matching ECS task to reach `STOPPED` before releasing the slot. [Section 5.5](../5.5-ecs-fargate/#part-5-5-4) shows how to verify both states.
+## 5.1.3 Terrain segmentation and review {#part-5-1-3}
 
-## 5.1.3 Review the terrain mask {#part-5-1-3}
+The team used a SegFormer-B0 model trained on labeled AI4MARS images. It assigns a class to each pixel on a 256 × 256 grid. The color overlay makes small errors visible, especially along the edges of rocks.
 
-Does the colored mask follow the edge of the rock, or does it include the shadow? Start by comparing the prediction with the original photograph.
+![The overlay shows where the predicted classes meet in the original scene.](../../images/5-Workshop/demo/aws-mask.jpg)
 
-A single scene can contain soil, bedrock, sand and large rocks. To locate each terrain type, MarsTriage AI uses **semantic segmentation**. The SegFormer-B0 E1 model assigns one of four classes to every pixel on a 256 × 256 grid. Overlaying the color-coded classes on the photograph reveals where predicted boundaries follow the terrain and where they need a closer look.
+*The overlay shows where the predicted classes meet in the original scene.*
 
-![Compare a color mask against the original](../../images/5-Workshop/demo/aws-mask.jpg)
-
-*Choose a boundary you can recognize in both views. You’ll return to it in section 5.7.*
-
-SegFormer-B0 was trained on labeled AI4MARS images. Use these three layers to decide where to look more closely.
-
-| Layer | What to check |
+| Layer | Meaning |
 |---|---|
-| **Mask** | Read the class ID at each pixel: 0 for soil, 1 for bedrock, 2 for sand and 3 for big rock. |
-| **Confidence** | Check the calibrated probability of the predicted class. |
-| **Entropy** | Look for pixels where several classes have similar probabilities. |
+| **Mask** | Class ID per pixel: 0 for soil, 1 for bedrock, 2 for sand and 3 for big rock. |
+| **Confidence** | Calibrated probability of the predicted class. |
+| **Entropy** | Higher values indicate that the model assigned similar probabilities to several classes. |
 
-Zoom in on the boundary you chose. Compare it with the entropy map, then check a high-confidence area too. A confident prediction can still be wrong. If you change a label, record which feature in the photograph led you to that decision.
-
-- **Local** — On a workstation with the model installed, run inference on the CPU, correct a small region and export the original and revised masks separately. The offline demo lets you explore a prepared example.
-- **AWS On-demand** — Sign in, submit the image and follow its job ID until all 13 files arrive. Use that ID to locate the S3 input version, the DynamoDB record and the worker’s CloudWatch logs.
-
-Before comparing the runs, check the crop and padding. If the inputs are misaligned, the same coordinates may point to different terrain.
-
-**By the end of the workshop:** With one job ID, you should be able to find the input version in S3, verify the 13 files against the manifest and locate the matching ECS stop record. Keep one example that shows why you kept or corrected a boundary.
+A confident prediction can still follow a shadow instead of the actual edge. The Local dashboard keeps the original mask separate from human corrections. The cloud archive preserves the model output for [comparison and review](../5.7-system-integration-and-testing/).
 
 **E1.72 background references**
 
 - [README.md](https://github.com/LUONGDUCTHINH/marstriage-ai/blob/27c7a0f6c24e2690e6841b7ed3190295dad67736/README.md)
 - [services/research_v1/inference/bundle/MODEL_CARD.md](https://github.com/LUONGDUCTHINH/marstriage-ai/blob/27c7a0f6c24e2690e6841b7ed3190295dad67736/services/research_v1/inference/bundle/MODEL_CARD.md)
-
-**Next · [5.2 Prepare the environment and resources](../5.2-environment-and-resource-preparation/)**

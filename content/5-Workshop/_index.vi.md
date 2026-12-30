@@ -7,25 +7,23 @@ pre: " <b> 5. </b> "
 
 ## Tổng quan
 
-Hãy bắt đầu từ [tổng quan môi trường AWS](5.1-introduction/#part-5-1-1) rồi theo dõi cách **MarsTriage AI** tạo mặt nạ từ một ảnh địa hình sao Hỏa. Bạn sẽ dùng cùng một mã tác vụ để xác định phiên bản ảnh đầu vào, kiểm tra kết quả và xác nhận thời điểm tác vụ dừng.
+**MarsTriage AI** nhận diện đất, đá gốc, cát và đá lớn trong ảnh do xe tự hành chụp trên Sao Hỏa. Dự án tích hợp chức năng dự đoán và đánh giá vào cùng một giao diện. Người đánh giá có thể đối chiếu mặt nạ địa hình với ảnh gốc và nhận ra những vùng mà mô hình khó phân biệt giữa các lớp.
 
-- **Local:** Nếu máy đã có trọng số mô hình, hãy chạy thử trên CPU theo [mục 5.2](5.2-environment-and-resource-preparation/) rồi xuất bản hiệu chỉnh theo [mục 5.7](5.7-system-integration-and-testing/). Bạn không cần tài khoản AWS.
-- **Mã nguồn hoặc bản demo ngoại tuyến:** Đối chiếu cấu hình với ảnh chụp và kết quả đã lưu. Bản demo chỉ hiển thị ví dụ có sẵn, không chạy dự đoán mới.
-- **AWS On-demand:** Nếu người vận hành đã bật E1.73, hãy đăng nhập trên giao diện đã cấu hình. Gửi một ảnh ở [mục 5.7](5.7-system-integration-and-testing/) và dùng cùng một mã tác vụ trong suốt bài thực hành.
+[Môi trường AWS](5.1-introduction/#part-5-1-1) xử lý ảnh theo yêu cầu tại Sydney. Phiên bản Local hỗ trợ chạy mô hình trên CPU và chỉnh sửa nhãn. Bản minh họa ngoại tuyến hiển thị kết quả có sẵn mà không xử lý ảnh mới.
 
-**Trước khi gửi ảnh:** Môi trường E1.73 chỉ chạy một tác vụ tại một thời điểm. Cả nhóm dùng chung 10 lượt mỗi ngày, tính lại từ 00:00 giờ Việt Nam (UTC+7). Khi API đã chấp nhận ảnh tải lên, hệ thống vẫn tính lượt dù bước suy luận sau đó thất bại.
+Môi trường E1.73 cho phép chạy một tác vụ tại một thời điểm và dùng chung hạn mức mười lượt tiếp nhận mỗi ngày. Hạn mức được đặt lại lúc nửa đêm theo giờ Việt Nam (UTC+7). Mỗi công việc được tiếp nhận đều tính một lượt, kể cả khi mô hình gặp lỗi sau đó.
 
-**Dữ liệu mẫu:** Mục 5.7 dùng bộ kết quả E1.73 đã lưu tại Sydney. Các ví dụ từ phiên E1.72 có ghi chú riêng. Bạn có thể rà soát kết quả mà không cần gửi thêm ảnh.
+**Kết quả chính.** Lần chạy E1.73 ngày 30/12/2026 trả về đủ 13 tệp và tất cả mã băm đều khớp. Kết quả này xác nhận tính toàn vẹn của bộ tệp. Dữ liệu hiện có chưa đủ để xác định độ chính xác của từng đường biên, tổng thời gian người dùng chờ hay chi phí của một lần chạy.
 
 ## Nội dung
 
-| Mục | Nội dung thực hành |
+| Phần | Nội dung báo cáo |
 |---|---|
-| [5.1 · Giới thiệu](5.1-introduction/) | Tìm hiểu môi trường AWS và theo dõi ảnh từ lúc đăng nhập đến khi có mặt nạ địa hình. |
-| [5.2 · Chuẩn bị](5.2-environment-and-resource-preparation/) | Chọn môi trường, kiểm tra công cụ và mở giao diện. |
-| [5.3 · Lambda và API Gateway](5.3-lambda-api-gateway/) | Kiểm tra quyền gửi ảnh và đọc bản ghi tác vụ. |
-| [5.4 · S3 và SQS](5.4-s3-sqs/) | Xác định phiên bản ảnh trên S3 và theo dõi mã tác vụ qua hàng đợi. |
-| [5.5 · ECS và Fargate](5.5-ecs-fargate/) | Xác định worker và kiểm tra thời điểm tác vụ dừng. |
-| [5.6 · CloudWatch](5.6-configure-cloudwatch/) | Dùng nhật ký và chỉ số để tìm nguyên nhân thiếu kết quả hoặc hệ thống báo bận. |
-| [5.7 · Kiểm thử và rà soát](5.7-system-integration-and-testing/) | Rà soát dự đoán, xác minh bộ tệp và so sánh thời gian xử lý. |
-| [5.8 · Dọn dẹp và chi phí](5.8-cleanup-and-cost-management/) | Kiểm tra chi phí, kết thúc phiên và ghi lại tài nguyên còn lưu. |
+| [5.1 · Giới thiệu](5.1-introduction/) | Môi trường AWS và phân vùng địa hình |
+| [5.2 · Môi trường và các thành phần phụ thuộc](5.2-environment-and-resource-preparation/) | Phiên bản mã nguồn, thành phần phụ thuộc và giao diện Local |
+| [5.3 · Xác thực và quản lý công việc](5.3-lambda-api-gateway/) | Xác thực, yêu cầu API và hạn mức tiếp nhận |
+| [5.4 · Lưu trữ ảnh và chuyển giao công việc với Amazon S3 và Amazon SQS](5.4-s3-sqs/) | Phiên bản ảnh, cơ chế thử lại và bản kê khai kết quả |
+| [5.5 · Phân tích ảnh bằng Amazon ECS và AWS Fargate](5.5-ecs-fargate/) | Ảnh container, quá trình dự đoán và vòng đời tác vụ |
+| [5.6 · Giám sát bằng Amazon CloudWatch](5.6-configure-cloudwatch/) | Nhật ký, các khoảng thời gian đo được và đề xuất cảnh báo |
+| [5.7 · Kiểm thử tích hợp và đánh giá kết quả](5.7-system-integration-and-testing/) | Bằng chứng kiểm thử, dự đoán và tính toàn vẹn của tệp nén |
+| [5.8 · Mức sử dụng tài nguyên và quản lý chi phí](5.8-cleanup-and-cost-management/) | Tài nguyên tính toán, phạm vi tính phí và tài nguyên còn lưu |

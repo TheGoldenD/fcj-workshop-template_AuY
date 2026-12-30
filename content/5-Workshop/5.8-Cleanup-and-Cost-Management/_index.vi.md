@@ -1,73 +1,56 @@
 ---
-title: "Dọn dẹp và quản lý chi phí"
+title: "Mức sử dụng tài nguyên và quản lý chi phí"
 weight: 8
 chapter: false
 pre: " <b> 5.8. </b> "
 ---
 
-Bạn sẽ ước tính chi phí một lượt chạy và đối chiếu với hóa đơn. Trước khi bàn giao, hãy kiểm tra tài nguyên nào vẫn đang chạy và những tệp nào cần giữ lại.
+Dự án chỉ chạy mô hình khi có ảnh cần xử lý. Việc lưu trữ, ghi nhật ký và kiểm tra theo lịch vẫn có thể tiếp diễn giữa các lần chạy. Các ảnh chụp tài khoản hiện có chưa tách được chi phí cho một lần dự đoán của MarsTriage AI.
 
-[Ước tính](#part-5-8-1) · [Hóa đơn](#part-5-8-2) · [Bàn giao](#part-5-8-3)
+[Ước tính](#part-5-8-1) · [Hóa đơn](#part-5-8-2) · [Trạng thái tài nguyên](#part-5-8-3)
 
-## 5.8.1 Ước tính chi phí cho một lượt chạy {#part-5-8-1}
+## 5.8.1 Tài nguyên tính toán và chi phí duy trì {#part-5-8-1}
 
-1. Ghi thời điểm bắt đầu và kết thúc lượt chạy, phạm vi tài khoản và khu vực AWS. Dùng cùng kỳ và cùng cách tính chi phí trong Cost Explorer và AWS Budgets.
-2. Tách chi phí chạy tác vụ khỏi chi phí lưu trữ, nhật ký, lệnh gọi API và mạng. Ghi rõ dịch vụ dùng chung nào chưa có thẻ dự án.
-3. Đối chiếu dự toán với dữ liệu tính phí trong cùng kỳ. Ghi riêng con số trong đề xuất và ngân sách của tài khoản.
+Định nghĩa tác vụ cấp 2 vCPU và 4 GiB bộ nhớ. Với **giả định 90 giây tính phí**, tác vụ sẽ dùng 0,05 vCPU-giờ và 0,10 GiB-giờ. Thời lượng này chỉ là giả định, không phải khoảng thời gian gần sáu giây trong nhật ký xử lý. [AWS Pricing Calculator](https://calculator.aws/) hỗ trợ ước tính theo đơn giá Linux/ARM64 tại Sydney.
 
-**Sau khi worker thoát, còn tài nguyên nào?** Fargate đã dừng container nhưng ECR vẫn giữ image. S3 có thể còn phiên bản cũ, CloudWatch còn lưu nhật ký và Observer có thể vẫn chạy theo lịch. Hãy kiểm tra riêng từng khoản.
-
-| Dịch vụ | Đại lượng cần thu thập |
+| Dịch vụ | Cơ sở phân bổ chi phí |
 |---|---|
-| Fargate | Nhân giờ tính phí với tổng đơn giá của 2 vCPU và 4 GiB RAM Linux ARM64 tại Sydney. |
-| Lambda | Với từng hàm, nhân thời gian giây với số GiB cấp phát rồi tính thêm phí yêu cầu. |
-| S3, ECR | Ghi GB-tháng lưu trữ, phiên bản giữ lại và phí yêu cầu tương ứng. |
-| API Gateway, SQS, DynamoDB | Đếm cả lượt hỏi tiến độ, thao tác hàng đợi và các lượt đọc ghi bảng. |
-| CloudWatch, mạng | Xem lượng log ghi vào, thời gian lưu, đường truyền và tài nguyên mạng đã cấp. |
+| Fargate | Thời gian tính phí nhân với lượng CPU và bộ nhớ được cấp. |
+| Lambda | Số yêu cầu và thời lượng theo bộ nhớ của từng hàm, kể cả những lần gọi theo lịch. |
+| S3 và ECR | Các phiên bản đối tượng, ảnh container còn lưu và yêu cầu có tính phí. |
+| API Gateway, SQS và DynamoDB | Lượt gọi API kể cả truy vấn trạng thái, thao tác hàng đợi và lượt đọc ghi dữ liệu. |
+| CloudWatch và mạng | Lượng nhật ký tiếp nhận, thời gian lưu, truyền dữ liệu và tài nguyên mạng đã cấp. |
 
-**Ví dụ tính nhanh.** Giả sử một tác vụ Linux ARM64 tại Sydney dùng 2 vCPU và 4 GiB trong 90 giây tính phí. Thời lượng này bằng 0,025 giờ, tương ứng **0,05 vCPU-giờ** và **0,10 GiB-giờ**. Nhập cấu hình và thời lượng vào [AWS Pricing Calculator](https://calculator.aws/). Khi tính cho lượt của bạn, thay 90 giây bằng khoảng tính phí thực tế. Hai mốc trong nhật ký worker ở mục 5.6 không bao gồm cấp tài nguyên và dừng tác vụ.
+## 5.8.2 Số liệu từ Cost Explorer và AWS Budgets {#part-5-8-2}
 
-## 5.8.2 Đối chiếu Cost Explorer với AWS Budgets {#part-5-8-2}
+Ảnh chụp Cost Explorer bao quát giai đoạn từ 30/11 đến 30/12/2026. Chế độ xem gộp nhiều dịch vụ và áp dụng bốn bộ lọc. Để ước tính riêng cho dự án, hai báo cáo cần thống nhất kỳ tính phí, khu vực Sydney, thẻ dự án và cách tính các khoản tín dụng. Dịch vụ dùng chung hoặc chưa gắn thẻ vẫn cần được phân bổ riêng.
 
-Mở **Billing and Cost Management → Cost Explorer**. Xóa bộ lọc cũ, chọn ngày chạy và nhóm chi phí hằng ngày theo dịch vụ. Lưu góc nhìn toàn tài khoản trước. Sau đó tạo góc nhìn thứ hai lọc Sydney và thẻ dự án đã kích hoạt. Kiểm tra khoản tín dụng hoặc tài nguyên dùng chung có giải thích được chênh lệch hay không.
+![Chi phí hằng ngày của các dịch vụ trong phạm vi bộ lọc của tài khoản.](../../../images/5-Workshop/console/cost-daily.jpg)
 
-![Chi phí theo ngày trong Cost Explorer từ 30/11 đến 30/12/2026](../../../images/5-Workshop/console/cost-daily.jpg)
+*Chi phí hằng ngày của các dịch vụ trong phạm vi bộ lọc của tài khoản.*
 
-*Màn hình này gộp các dịch vụ và dùng bốn bộ lọc. Để kiểm tra tổng hiển thị, hãy nhóm theo **Service**, chọn Sydney rồi rà lại bộ lọc và khoản tín dụng trước khi tính chi phí riêng của dự án.*
+Cả hai ngân sách tháng đều hiển thị mức chi 2,77 USD trên hạn mức 100 USD và dự báo 2,90 USD. Vì phạm vi hai ngân sách có thể trùng nhau, cộng hai số tiền có thể khiến cùng một khoản chi bị tính hai lần. Riêng thông báo ngân sách không dừng tác vụ.
 
-Kiểm tra ngân sách tháng hiện có trước. Trong **Budgets → Create budget**, xem trước ngân sách chi phí tháng cùng phạm vi với báo cáo. So sánh chi phí thực tế với dự báo và xác định người nhận cảnh báo. Cảnh báo không tự dừng tác vụ. Chủ tài khoản sẽ quyết định việc tạo ngân sách và cấu hình thông báo.
+![Ngân sách tháng thể hiện mức chi và dự báo của tài khoản, không phải chi phí xử lý một ảnh.](../../../images/5-Workshop/console/budget.jpg)
 
-![Cả hai ngân sách tháng đều hiển thị mức 100 USD, đã dùng 2,77 USD và dự báo 2,90 USD. Ảnh chưa tách chi phí riêng của MarsTriage AI.](../../../images/5-Workshop/console/budget.jpg)
+*Ngân sách tháng thể hiện mức chi và dự báo của tài khoản, không phải chi phí xử lý một ảnh.*
 
-*Cả hai ngân sách tháng đều hiển thị mức 100 USD, đã dùng 2,77 USD và dự báo 2,90 USD. Ảnh chưa tách chi phí riêng của MarsTriage AI.*
+## 5.8.3 Trạng thái tài nguyên cuối phiên {#part-5-8-3}
 
-## 5.8.3 Kết thúc phiên và kiểm tra tài nguyên cần giữ {#part-5-8-3}
+Lúc 20:41 ngày 30/12/2026 theo giờ Việt Nam, cụm ECS vẫn hoạt động nhưng không có tác vụ đang chạy hoặc chờ chạy. Ảnh chụp chỉ cho biết trạng thái cụm tại một thời điểm. Ảnh không cho biết ARN của tác vụ hay xác nhận lượt xử lý E1.73 đã chuyển sang `FINISHED`.
 
-Bắt đầu từ tài nguyên còn lại sau lượt chạy. Liệt kê phiên bản S3 cũ, image ECR không còn được tham chiếu và nhóm nhật ký. Trước khi đề xuất quy tắc vòng đời, hãy xác định digest của image và phiên bản ảnh đầu vào cần để tái tạo kết quả. Thống nhất thời hạn lưu với chủ tài nguyên.
+![Cụm ECS vẫn hoạt động dù số tác vụ đang chạy và đang chờ đều bằng không.](../../../images/5-Workshop/console/ecs-check.jpg)
 
-1. Trong **Local**, xuất bản hiệu chỉnh và lịch sử. Nhấn **Control+C** để dừng tiến trình bạn đã mở. Không đóng phiên dùng chung.
-2. Trên AWS, đối chiếu ARN tác vụ với bản ghi điều phối. Xác nhận ECS đã ghi `STOPPED` và lượt chạy đã chuyển sang `FINISHED` trước khi bàn giao.
-3. Kiểm tra tác vụ ECS đang chờ hoặc đang chạy, số thông điệp hiển thị, đang xử lý và trì hoãn ở hàng đợi chính, cùng số tin trong DLQ. Lưu các bản ghi bất thường để đối chiếu.
-4. Ghi lại tài nguyên cần giữ và ngày kiểm tra chi phí tiếp theo. Bài thực hành không yêu cầu xóa tài nguyên AWS.
+*Cụm ECS vẫn hoạt động dù số tác vụ đang chạy và đang chờ đều bằng không.*
 
-**Dành cho người vận hành:** Khi cần tạm ngưng On-demand, hãy chặn lượt gửi mới trước. Duy trì Dispatcher và Observer cho đến khi mọi tác vụ đang chạy đã dừng. Cùng chủ tài nguyên rà soát các thông điệp còn lại. Cấu hình Terraform dùng `prevent_destroy` cho cả hai hàng đợi. Hãy giữ nguyên cơ chế này.
-
-![Lúc 20:41 ngày 30/12/2026 (UTC+7), cụm E1 vẫn Active với 0 tác vụ chạy và 0 tác vụ chờ.](../../../images/5-Workshop/console/ecs-check.jpg)
-
-*Cụm đang hoạt động vẫn có thể không còn tác vụ nào đang chạy. Hãy đối chiếu ARN với mã tác vụ thay vì chỉ dựa vào màn hình tổng quan.*
-
-Đối chiếu [hàng đợi ở mục 5.4](../5.4-s3-sqs/#part-5-4-2) với ảnh ECS trên. Hai ảnh được chụp ở hai thời điểm khác nhau. Khi bàn giao, hãy ghi lại dữ liệu trong cùng một khoảng giờ UTC.
-
-**Ví dụ: cuối phiên E1.72.** Các số liệu thuộc phiên trước, không xác nhận được trạng thái của tác vụ E1.73.
+[Ảnh chụp SQS](../5.4-s3-sqs/#part-5-4-2) và bảng tổng quan ECS được ghi ở hai thời điểm khác nhau. Số liệu dưới đây thuộc **E1.72**. Chúng mô tả phiên trước chứ không phải số đo đồng thời của công việc E1.73.
 
 | Sau E1.72 · 30/12/2026 02:45 UTC | Giá trị |
 |---|---:|
 | ECS RUNNING / PENDING | 0 / 0 |
 | SQS visible / in flight / delayed | 0 / 0 / 0 |
 
-Số thông điệp SQS là số liệu gần đúng. Hàng đợi trống chưa đủ để xác nhận bộ tệp đã đầy đủ hoặc không còn phát sinh chi phí.
-
-**Bàn giao:** Ghi bí danh tác vụ, số tệp đã xác minh, thời điểm ECS dừng, trạng thái lượt chạy và số thông điệp trong hàng đợi. Liệt kê tài nguyên giữ lại, người phụ trách và ngày kiểm tra lại hóa đơn. Với mỗi mục còn thiếu, ghi bước tiếp theo và người thực hiện.
+Đóng trình duyệt không giải phóng tài nguyên đám mây. Khi tạm dừng hệ thống, việc tiếp nhận ảnh mới dừng trước, còn dispatcher và hàm giám sát tiếp tục theo dõi tác vụ hiện có. Cả hai hàng đợi đều có cơ chế bảo vệ `prevent_destroy` của Terraform. Phiên bản ảnh gốc, mã băm RC8, bản kê khai và nhật ký liên quan phục vụ việc đối chiếu về sau. Hồ sơ chưa có xác nhận xóa tài nguyên hoặc hóa đơn cuối cùng tách riêng cho dự án.
 
 **Tài liệu nền E1.72**
 

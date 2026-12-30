@@ -1,19 +1,19 @@
 ---
-title: "Environment and Resource Preparation"
+title: "Project environment and dependencies"
 weight: 2
 chapter: false
 pre: " <b> 5.2. </b> "
 ---
 
-Choose how you’ll follow the workshop, check the tools you need and open the dashboard. If you have AWS access, you’ll also confirm the account and Region before inspecting any resources.
+The public source and the deployed release covered different parts of the project. E1.72 documented the local dashboard, worker and infrastructure. The cloud results in this report came from E1.73, which also included the On-demand API and browser client.
 
-[Tools](#part-5-2-1) · [AWS checks](#part-5-2-2) · [Dashboard](#part-5-2-3)
+[Tools](#part-5-2-1) · [AWS configuration](#part-5-2-2) · [Dashboard](#part-5-2-3)
 
-## 5.2.1 Check your tools and get the source code {#part-5-2-1}
+## 5.2.1 Source revision and runtime dependencies {#part-5-2-1}
 
-For a source review, you only need Git and a text editor. **Local** requires a prepared Python environment and model weights. For the AWS checks, use the AWS CLI, Terraform and your assigned read-only profile. You only need Docker for the optional build in 5.5.
+Git identified the source revision. Local inference also depended on a Python environment and private model weights, neither of which came with a fresh checkout. Docker was a build dependency for the ARM64 worker, not a requirement for viewing saved results.
 
-Run the version checks that apply to your setup:
+**Reference commands: tool versions and E1.72 source (`27c7a0f`).**
 
 ```sh
 git --version
@@ -23,8 +23,6 @@ terraform version
 aws --version
 ```
 
-Clone the project and check out the revision used for the examples:
-
 ```sh
 git clone https://github.com/LUONGDUCTHINH/marstriage-ai.git
 cd marstriage-ai
@@ -33,9 +31,7 @@ git rev-parse --short HEAD
 ls services/research_v1 frontend/e1-offline infra/aws-e1
 ```
 
-Record the revision before you start. The public E1.72 source covers the Local dashboard, queue worker and infrastructure. The E1.73 On-demand exercise also needs the team’s release files listed in 5.2.3. If they are missing, follow the recorded run in 5.7 instead of attempting a cloud submission.
-
-**Prepare a run record.** Use a separate row for each environment. Keep account identifiers in your own notes and use short aliases in a shared report. Check the release before copying settings between workstations.
+The two modes use different records to identify a run. The input checksum is the common point of comparison, since a file name alone cannot identify the image bytes.
 
 | Field | Local | AWS On-demand |
 |---|---|---|
@@ -44,9 +40,9 @@ Record the revision before you start. The public E1.72 source covers the Local d
 | Output | Original mask and correction history | Job status, archive and manifest |
 | Completion | Export saved before closing | Result verified and task stop checked |
 
-## 5.2.2 Check the AWS account and Terraform settings {#part-5-2-2}
+## 5.2.2 AWS account and Terraform configuration {#part-5-2-2}
 
-**AWS only.** Verify that the CLI and console use the assigned development account and the Sydney Region. If the resources are missing, check the profile and Region first. Keep the account ID and role ARN out of shared screenshots.
+The AWS configuration targets the development account in Sydney. The account and Region determine which resources appear in a read-only review. The following AWS CLI example identifies that context without changing resources.
 
 ```sh
 export AWS_REGION=ap-southeast-2
@@ -54,24 +50,20 @@ aws configure list
 aws sts get-caller-identity --query Arn
 ```
 
-Compare the root, integration and activation configurations separately. A deployed API does not tell you whether On-demand is enabled. Review the configuration here. The operator handles deployment.
+The Terraform root defines the infrastructure. The integration and activation configurations connect the components and control whether On-demand accepts work. An API endpoint can therefore exist while submissions remain disabled. The project constrains the Terraform version and records provider versions in its lock file.
 
-1. Confirm Sydney (`ap-southeast-2`), the E1 environment and your assigned role. Distinguish Lambda permissions, ECS task execution permissions and the worker’s data access.
-2. Compare the Terraform version with the project constraints and the provider version with the lock file. With the E1.73 package, check the three Lambda handlers against `services/research_v1/ondemand/package.py`.
-3. Run these offline checks from the repository root. If packages or providers are missing, record the gap and continue with the configuration review.
+The offline checks below cover the root and activation configuration. They do not deploy the services or establish that a live request succeeded.
 
 ```sh
 .venv/bin/python -B infra/aws-e1/check_root.py
 .venv/bin/python -B infra/aws-e1/activation/check.py
 ```
 
-**Expected result:** configuration and mock plan checks finish without reading live AWS state. They do not authorize a job.
+## 5.2.3 Dashboard modes and limitations {#part-5-2-3}
 
-## 5.2.3 Start the dashboard and resolve startup issues {#part-5-2-3}
+On the development workstation, the legacy launcher served the [dashboard](http://localhost:5173/) on port 5173. **Local** used the CPU and the private model bundle. The offline demo displayed an existing prediction without running the model on a new image.
 
-1. Open Terminal at the project root. Commit `27c7a0f` marks E1.72. E1.73 also requires `services/research_v1/ondemand/` and `frontend/e1-offline/cloud/demand.js`.
-2. On the prepared Mac, check the Python environment and private model directory. A fresh clone omits model weights.
-3. These commands are for Local. The last starts the legacy launcher and requires port 5173 to be free. If On-demand is already running, use its existing tab.
+**Local launcher and environment references.**
 
 ```sh
 git rev-parse --short HEAD
@@ -80,18 +72,13 @@ ls -d artifacts/docker-build-e1-rc5/bundle
 .venv/bin/python -I -B frontend/e1-offline/dual/app.py --open
 ```
 
-Keep the terminal open and select **Local** at [localhost:5173](http://localhost:5173/). If you don’t have the weights, use the prepared example in the offline demo. You can inspect its results but cannot run inference on a new image.
+The E1.73 launcher used `app.serve(demand=True)` with private configuration, `services/research_v1/ondemand/` and `frontend/e1-offline/cloud/demand.js`. The label **AWS Cloud · On-demand** distinguished this mode from the legacy **HOLD** screen.
 
-**E1.73 on a configured workstation.** Look for **AWS Cloud · On-demand** at localhost:5173. Its launcher uses `app.serve(demand=True)` with verified private configuration. HOLD indicates the legacy mode. The checks in 5.2.2 do not enable AWS.
+![Image selection in the Local dashboard.](../../images/5-Workshop/local-dashboard.png)
 
-![Local image selection screen](../../images/5-Workshop/local-dashboard.png)
+*Image selection in the Local dashboard.*
 
-| Symptom | First check |
-|---|---|
-| Import error | Run `.venv/bin/python -m pip check` and compare the supplied environment with the release. |
-| Model missing | Verify the bundle path from the project root. Use the example if weights are unavailable. |
-| Port busy | Reuse the prepared tab or close your previous local process. |
-| Docker client only | Start Docker Desktop and verify the server section of `docker version`. |
+Missing dependencies prevent Python imports, while missing weights prevent inference. A process already using the dashboard port prevents a second launcher from binding to it. A Docker client without a running engine affects the container build only.
 
 **E1.72 background references**
 

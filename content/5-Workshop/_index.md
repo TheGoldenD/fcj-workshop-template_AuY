@@ -7,25 +7,23 @@ pre: " <b> 5. </b> "
 
 ## Overview
 
-Trace one image through **MarsTriage AI**, from the [AWS environment overview](5.1-introduction/#part-5-1-1) to a mask you can review. You’ll use one job ID to check which image the worker processed, verify the results and confirm when the task stopped.
+**MarsTriage AI** identifies soil, bedrock, sand and large rocks in photographs from Mars rovers. The project brought model inference and human review into one dashboard. A reviewer can compare the predicted terrain mask with the original image and see where the model struggled to distinguish one class from another.
 
-- **Local:** If the workstation has the model weights, run the CPU example in [5.2](5.2-environment-and-resource-preparation/) and export a correction in [5.7](5.7-system-integration-and-testing/). You do not need an AWS account.
-- **Source code or offline demo:** Follow the configuration checks and use the screenshots and recorded results. The demo displays a saved example and cannot run a new prediction.
-- **AWS On-demand:** If the operator has enabled E1.73, sign in through the prepared dashboard. Submit one image in [5.7](5.7-system-integration-and-testing/) and use the same job ID throughout the exercise.
+The [AWS environment](5.1-introduction/#part-5-1-1) ran inference on demand in Sydney. The local version supported CPU inference and manual corrections. An offline demo displayed a saved prediction without processing a new image.
 
-**Before you submit:** The E1.73 environment accepts one job at a time and shares ten admissions per day. The quota resets at midnight in Vietnam (UTC+7). Once the API accepts an upload, that request counts even if inference fails.
+The E1.73 environment allowed one task at a time and ten admissions per day across all reviewers. The quota reset at midnight in Vietnam (UTC+7). Each accepted job counted, even if inference later failed.
 
-**Reference run:** Section 5.7 uses the archived E1.73 results from Sydney. Earlier E1.72 examples are labeled separately. You can complete the review without submitting a new job.
+**Main finding.** The archived E1.73 run on 30 December 2026 delivered all 13 expected files with matching checksums. This confirms that the files arrived intact. The evidence does not establish the accuracy of every predicted boundary, the total time the reviewer waited or the cost of a single run.
 
 ## Contents
 
-| Part | What you’ll do |
+| Part | Report focus |
 |---|---|
-| [5.1 · Introduction](5.1-introduction/) | Explore the AWS environment and follow an image from sign-in to the terrain mask. |
-| [5.2 · Preparation](5.2-environment-and-resource-preparation/) | Choose a setup, check the tools and open the dashboard. |
-| [5.3 · Lambda and API Gateway](5.3-lambda-api-gateway/) | Verify who can submit an image and read the job record. |
-| [5.4 · S3 and SQS](5.4-s3-sqs/) | Match the upload to its S3 version and follow the job ID through the queue. |
-| [5.5 · ECS and Fargate](5.5-ecs-fargate/) | Identify the worker and confirm when its task stops. |
-| [5.6 · CloudWatch](5.6-configure-cloudwatch/) | Use logs and metrics to investigate a missing result or a busy slot. |
-| [5.7 · Testing and review](5.7-system-integration-and-testing/) | Review a prediction, verify the archive and compare timings. |
-| [5.8 · Cleanup and costs](5.8-cleanup-and-cost-management/) | Check costs, close the session and record what remains. |
+| [5.1 · Introduction](5.1-introduction/) | AWS environment and terrain segmentation |
+| [5.2 · Project environment and dependencies](5.2-environment-and-resource-preparation/) | Source revisions, dependencies and local dashboard |
+| [5.3 · Authentication and job management](5.3-lambda-api-gateway/) | Identity, API requests and admission limits |
+| [5.4 · Image storage and job delivery with Amazon S3 and Amazon SQS](5.4-s3-sqs/) | Image versions, retries and the result manifest |
+| [5.5 · AI inference on Amazon ECS and AWS Fargate](5.5-ecs-fargate/) | Worker image, inference and task lifecycle |
+| [5.6 · Monitoring with Amazon CloudWatch](5.6-configure-cloudwatch/) | Job logs, measured intervals and proposed alarms |
+| [5.7 · Integration tests and result review](5.7-system-integration-and-testing/) | Test evidence, predictions and archive integrity |
+| [5.8 · Resource usage and cost management](5.8-cleanup-and-cost-management/) | Compute use, billing scope and retained resources |

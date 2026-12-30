@@ -1,22 +1,18 @@
 ---
-title: "Cấu hình Amazon S3 và Amazon SQS"
+title: "Lưu trữ ảnh và chuyển giao công việc với Amazon S3 và Amazon SQS"
 weight: 4
 chapter: false
 pre: " <b> 5.4. </b> "
 aliases: ["/vi/5-workshop/5.4-host-frontend-s3/"]
 ---
 
-Bạn sẽ đối chiếu ảnh trên S3 với mã tác vụ trong SQS rồi kiểm tra đủ 13 tệp kết quả. Khi nhận lại thông điệp của tác vụ đã hoàn tất, worker xử lý thế nào để tránh chạy lại mô hình?
+Amazon S3 lưu ảnh và các tệp đầu ra. Amazon SQS chỉ chuyển mã công việc. Nhờ đó, chương trình xử lý lấy đúng phiên bản ảnh mà API đã chấp nhận ngay cả khi ảnh tải lên sau có cùng tên.
 
 [Tải ảnh lên S3](#part-5-4-1) · [Thử lại trên SQS](#part-5-4-2) · [Kết quả](#part-5-4-3)
 
-## 5.4.1 Xác minh lượt tải lên và phiên bản ảnh trên S3 {#part-5-4-1}
+## 5.4.1 Phiên bản ảnh đầu vào và các tệp đầu ra {#part-5-4-1}
 
-Với một ảnh JPEG, hãy ghi **mã tác vụ**, **khóa đối tượng S3** và **mã phiên bản**. Dùng mã tác vụ để tra bản ghi DynamoDB, khóa để tìm tệp và mã phiên bản để đọc đúng dữ liệu worker đã xử lý. Nếu chỉ mở phiên bản mới nhất, bạn có thể đối chiếu mặt nạ cũ với một ảnh khác.
-
-Mở bucket dữ liệu trên S3. Trong **Properties**, kiểm tra tính năng lưu phiên bản và cấu hình mã hóa mặc định. Trong **Permissions**, kiểm tra Block Public Access. Vào **Objects**, bật **Show versions** rồi tìm tệp của tác vụ đang xét.
-
-URL ký sẵn cho phép trình duyệt tải ảnh trực tiếp lên đúng khóa S3. Ứng dụng E1 yêu cầu thời hạn 10 phút cho lệnh PUT. Hãy giữ nguyên tệp đã chọn vì việc mã hóa lại ảnh JPEG sẽ thay đổi mã băm dù ảnh xem trước vẫn giống nhau.
+Trình duyệt tải ảnh trực tiếp lên bucket riêng có bật quản lý phiên bản bằng URL ký sẵn có hiệu lực tải lên trong mười phút. Khóa xác định vị trí lưu, mã phiên bản xác định lần tải lên và giá trị băm xác định nội dung tệp. Mã hóa lại ảnh JPEG có thể làm thay đổi giá trị băm dù ảnh trông vẫn như cũ.
 
 | Trường | Tình huống có thể phát hiện hoặc ngăn chặn |
 |---|---|
@@ -25,73 +21,60 @@ URL ký sẵn cho phép trình duyệt tải ảnh trực tiếp lên đúng kh�
 | `x-amz-checksum-sha256` | Dữ liệu tải lên thay đổi. S3 nhận mã băm biểu diễn bằng Base64. |
 | `x-amz-server-side-encryption` | Cấu hình không khớp yêu cầu `AES256`. |
 
-1. Tìm bucket có bật lưu phiên bản trong `s3.tf`. Dùng lượt chạy có sẵn hoặc lần tải ảnh duy nhất ở [mục 5.7](../5.7-system-integration-and-testing/#part-5-7-2). Ghi phiên bản, kích thước và mã băm trên S3.
-2. Đối chiếu các giá trị trên với kết quả kiểm tra của Review API. Nếu ảnh hợp lệ, API chốt phiên bản trong DynamoDB, giữ lượt chạy (`ARMED`) và cập nhật hạn mức trong cùng một giao dịch.
-3. API gọi Dispatcher bất đồng bộ. Sau khi nhận tín hiệu giám sát khớp với lượt đã giữ, Dispatcher chuyển trạng thái sang `SPENT`, gửi mã tác vụ vào SQS rồi gọi `RunTask` của ECS.
+Review API đối chiếu siêu dữ liệu của đối tượng với bản ghi công việc. Chương trình xử lý đọc đúng phiên bản đã tiếp nhận tại `inputs/jobs/<job_id>/image.jpg`. Hai ảnh chụp E1.72 dưới đây thể hiện tệp đầu vào và bộ kết quả tương ứng trong `predictions/`.
 
-Tìm `inputs/jobs/<job_id>/image.jpg` và tiền tố tương ứng trong `predictions/`. Hai ảnh dưới đây minh họa phiên E1.72. Khi kiểm tra E1.73, hãy tra theo mã tác vụ của bạn.
+![Đối tượng đầu vào có mã phiên bản riêng trên S3.](../../../images/5-Workshop/console/s3-input.jpg)
 
-![Phiên bản ảnh đầu vào trên S3](../../../images/5-Workshop/console/s3-input.jpg)
+*Đối tượng đầu vào có mã phiên bản riêng trên S3.*
 
-*Trong ví dụ E1.72 này, mở thẻ **Versions** của ảnh đầu vào và đối chiếu mã phiên bản với bản ghi tác vụ.*
+![Thư mục kết quả có 13 tệp đầu ra và một tệp kê khai riêng là `completed.json`.](../../../images/5-Workshop/console/s3-results.jpg)
 
-![Danh sách tệp kết quả và bản kê](../../../images/5-Workshop/console/s3-results.jpg)
+*Thư mục kết quả có 13 tệp đầu ra và một tệp kê khai riêng là `completed.json`.*
 
-*Tiền tố này có 14 đối tượng: 13 tệp kết quả và bản kê `completed.json`. Bản kê nằm ngoài bộ 13 tệp tải về.*
-
-**Kiểm tra đầu vào mà không tải ảnh xuống.** Khai báo bucket, khóa và phiên bản của cùng một tác vụ. Đối chiếu siêu dữ liệu trả về với bản ghi API. S3 trả mã băm ở dạng Base64. Hãy đổi về cùng định dạng với SHA-256 đã ghi trước khi so sánh. Không dùng ETag thay cho SHA-256.
+Truy vấn siêu dữ liệu dưới đây tham chiếu đến một phiên bản cụ thể. Điều này giúp tránh ghép kết quả cũ với ảnh mới khi đánh giá lại.
 
 ```sh
 aws s3api head-object --bucket "$BUCKET" --key "$INPUT_KEY" --version-id "$VERSION_ID" --checksum-mode ENABLED --query '[VersionId,ContentLength,ContentType,ChecksumSHA256,ServerSideEncryption]'
 ```
 
-## 5.4.2 Theo dõi mã tác vụ qua SQS và kiểm tra các lần thử lại {#part-5-4-2}
+## 5.4.2 Cơ chế chuyển tin nhắn và thử lại {#part-5-4-2}
 
-**SQS chuyển mã tác vụ, còn S3 lưu ảnh.** Dispatcher gửi mã vào hàng đợi Standard rồi gọi một lệnh riêng để khởi chạy tác vụ Fargate. Worker nhận mã từ hàng đợi và tra phiên bản ảnh trong DynamoDB. Nếu nhận lại thông điệp cũ, worker không nhất thiết phải chạy lại mô hình.
+Sau khi hàm giám sát xác nhận lượt xử lý, dispatcher chuyển trạng thái từ `ARMED` sang `SPENT`. Dispatcher gửi mã công việc vào hàng đợi Standard rồi gọi ECS bằng một yêu cầu riêng. Hàng đợi giữ tin nhắn trong lúc chương trình xử lý khởi động.
 
-![Dispatcher gửi mã vào SQS và khởi chạy worker bằng lệnh riêng. Worker đọc hàng đợi, nhận quyền xử lý trong DynamoDB và lấy ảnh từ S3.](../../../images/5-Workshop/guides/queue-delivery-vi.svg)
+![Hình 5.4.1. Dispatcher gửi mã vào hàng đợi và khởi chạy tác vụ. Chương trình xử lý nhận mã từ SQS.](../../../images/5-Workshop/guides/queue-delivery-vi.svg)
 
-*Hình 5.4.1. Theo dõi mã tác vụ qua SQS và ảnh đầu vào từ S3. Mũi tên nét đứt chỉ nơi SQS chuyển thông điệp khi vượt giới hạn số lần nhận.*
+*Hình 5.4.1. Dispatcher gửi mã vào hàng đợi và khởi chạy tác vụ. Chương trình xử lý nhận mã từ SQS.*
 
-1. Đối chiếu `job_id` trong thông điệp mẫu với bản ghi tác vụ. Hàng đợi không chứa URL ký sẵn hay dữ liệu ảnh.
+Tin nhắn chỉ chứa phiên bản cấu trúc dữ liệu và mã công việc, không chứa ảnh hay URL ký sẵn:
 
    ```json
    {"schema_version": 1, "job_id": "e1730123456789abcdef0123456789ab"}
    ```
 
-2. Trong `sqs.tf`, kiểm tra chính sách chuyển thông điệp lỗi của hàng đợi chính. Xác định hàng đợi lỗi (DLQ) và đối chiếu `maxReceiveCount = 5`.
-3. Mở **Monitoring** để xem trạng thái hàng đợi. Không nhận hoặc xóa thông điệp thủ công. Khi bạn nhận tin, worker sẽ không thấy tin đó trong thời gian ẩn.
+![Hàng đợi chính và hàng đợi thư lỗi (DLQ) lưu tin nhắn ở những giai đoạn chuyển giao khác nhau.](../../../images/5-Workshop/console/sqs-list.jpg)
 
-![Hàng đợi chính và hàng đợi lỗi](../../../images/5-Workshop/console/sqs-list.jpg)
+*Hàng đợi chính và hàng đợi thư lỗi (DLQ) lưu tin nhắn ở những giai đoạn chuyển giao khác nhau.*
 
-*Kiểm tra cả hàng đợi chính và DLQ. Hàng đợi trống chưa đủ để xác nhận mô hình đã xử lý thành công.*
+![Thời gian ẩn bắt đầu khi chương trình xử lý nhận tin nhắn. Thời gian lưu giữ giới hạn khoảng thời gian tin nhắn tồn tại trong SQS.](../../../images/5-Workshop/console/sqs-e1.jpg)
 
-![Thời gian ẩn và lưu thông điệp SQS](../../../images/5-Workshop/console/sqs-e1.jpg)
+*Thời gian ẩn bắt đầu khi chương trình xử lý nhận tin nhắn. Thời gian lưu giữ giới hạn khoảng thời gian tin nhắn tồn tại trong SQS.*
 
-*Đối chiếu cấu hình với bảng dưới đây. Thời gian ẩn bắt đầu khi worker nhận thông điệp.*
-
-| Thông số | Ảnh hưởng đến bài thực hành |
+| Cấu hình | Ảnh hưởng đến việc chuyển tin nhắn |
 |---|---|
-| Standard | Tin có thể xuất hiện lại. Kiểm tra trạng thái đã lưu trước khi suy luận. |
+| Standard | Tin nhắn có thể đến nhiều lần. Trạng thái đã lưu ngăn việc xử lý lại một công việc đã thành công. |
 | Long polling · 20 giây | Lệnh nhận có thể trả về ngay khi có tin. Tác vụ sẵn sàng không phải đợi đủ 20 giây. |
 | Thời gian ẩn · 900 giây | Sau khi nhận, tin tạm ẩn. Khi nhận quyền xử lý, worker cũng giữ quyền trong 900 giây. |
 | Lưu tin · 4 ngày | Giới hạn thời gian giữ tin trong hàng đợi chính. Tệp S3 có vòng đời riêng. |
 | SSE-SQS | SQS quản lý mã hóa khi lưu. Vai trò của tác vụ vẫn cần quyền truy cập hàng đợi. |
 | DLQ · 14 ngày | Hàng đợi riêng lưu những tin bị chuyển theo chính sách redrive để điều tra. |
 
-Đối chiếu `queue_worker.py` với `sqs.tf`. Ứng dụng cho phép **ba lần thử xử lý** mỗi tác vụ. Chính sách chuyển thông điệp lỗi của SQS dựa trên **năm lần nhận**. Worker có thể nhận tin trùng hoặc không giành được quyền xử lý mà chưa chạy mô hình. Vì vậy tác vụ có thể đã ở trạng thái `FAILED` dù thông điệp chưa xuất hiện trong DLQ.
+Chương trình xử lý cho phép **ba lần thử**. Theo chính sách chuyển tin nhắn lỗi, SQS chuyển tin nhắn sang DLQ sau **năm lần nhận**. Kể cả khi chương trình không giành được quyền xử lý, SQS vẫn tính một lần nhận. Vì thế, công việc có thể chuyển sang `FAILED` trước khi tin nhắn vào DLQ.
 
-**Tình huống A.** Suy luận phát sinh ngoại lệ sau khi worker đã nhận quyền. Worker ghi `RETRY_PENDING` hoặc `FAILED` theo bộ đếm và yêu cầu đặt thời gian ẩn thành 60 giây trên nhánh lỗi này. Tin hiện lại không tự khởi chạy Fargate. Hãy kiểm tra bộ điều phối trước khi lập kế hoạch khôi phục.
+Nếu có lỗi sau khi nhận quyền xử lý, trạng thái chuyển thành `RETRY_PENDING` hoặc `FAILED`. Khi đó, chương trình yêu cầu ẩn tin nhắn trong 60 giây. Tin nhắn xuất hiện lại không tự khởi chạy tác vụ Fargate khác. Nếu chỉ bước xác nhận xóa tin nhắn bị lỗi sau `SUCCEEDED`, lần nhận sau có thể xóa tin trùng mà không chạy lại mô hình.
 
-**Tình huống B.** Worker đã ghi `SUCCEEDED` nhưng xóa tin thất bại. Khi nhận lại, worker đọc trạng thái thành công để xác nhận tin mà không chạy mô hình lần hai. Đối chiếu phiên bản kết quả và nhật ký trước khi tính đây là hai tác vụ.
+## 5.4.3 Hoạt động của hàng đợi và tính toàn vẹn của kết quả {#part-5-4-3}
 
-## 5.4.3 Kiểm tra hàng đợi và xác minh kết quả {#part-5-4-3}
-
-1. Trước lượt thử riêng, ghi số thông điệp hiển thị, đang trì hoãn và đang xử lý trong hàng đợi chính cùng số tin trong DLQ. Dùng thẻ Monitoring, không nhận tin thủ công.
-2. Dùng mã tác vụ để đối chiếu phiên bản ảnh trên S3 với luồng nhật ký worker và tiền tố kết quả.
-3. Mở `completed.json`. So tên và mã băm của 13 tệp. Nếu thiếu tệp, giữ bản kê rồi xem nhật ký worker trước khi gửi lại.
-
-Đặt `QUEUE_URL` theo URL hàng đợi E1 trong Console. Giữ phản hồi ở máy cá nhân nếu có mã tài khoản. Ghi ba số đếm gần đúng kèm thời điểm. Lặp lại sau khi worker thoát rồi đối chiếu cả hai lần với nhật ký worker.
+Các bộ đếm SQS dưới đây chỉ mang tính gần đúng. Hàng đợi trống có thể do chương trình đã nhận tin nhắn hoặc do dispatcher chưa gửi tin. Với công việc ở trạng thái `UPLOADED`, nhật ký điều phối và DLQ giúp phân biệt hai trường hợp này. Bằng chứng về kết quả đầy đủ là 13 tệp khớp với danh sách trong [phần xác minh tệp nén](../5.7-system-integration-and-testing/#part-5-7-4).
 
 ```sh
 aws sqs get-queue-attributes --region ap-southeast-2 \
@@ -101,8 +84,6 @@ aws sqs get-queue-attributes --region ap-southeast-2 \
     ApproximateNumberOfMessagesNotVisible ApproximateNumberOfMessagesDelayed \
   --query Attributes
 ```
-
-Nếu có thông điệp đang xử lý, worker có thể vẫn đang chạy. Nếu hàng đợi trống nhưng trạng thái vẫn là `UPLOADED`, hãy kiểm tra nhật ký Dispatcher, URL hàng đợi và DLQ trước khi thử lại. Xem cách xác minh bộ tệp ở [mục 5.7](../5.7-system-integration-and-testing/#part-5-7-4).
 
 **Tài liệu nền E1.72**
 

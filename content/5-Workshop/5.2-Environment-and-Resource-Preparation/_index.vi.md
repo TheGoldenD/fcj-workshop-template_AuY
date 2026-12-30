@@ -1,19 +1,19 @@
 ---
-title: "Chuẩn bị môi trường và tài nguyên"
+title: "Môi trường và các thành phần phụ thuộc"
 weight: 2
 chapter: false
 pre: " <b> 5.2. </b> "
 ---
 
-Hãy chọn cách thực hành, kiểm tra các công cụ cần thiết rồi mở giao diện. Nếu có quyền truy cập AWS, bạn sẽ xác nhận tài khoản và khu vực trước khi kiểm tra tài nguyên.
+Mã nguồn công khai và phiên bản triển khai có phạm vi khác nhau. E1.72 mô tả giao diện Local, chương trình xử lý và hạ tầng. Kết quả trên AWS trong báo cáo đến từ E1.73, phiên bản có thêm API và giao diện cho chế độ On-demand.
 
-[Công cụ](#part-5-2-1) · [Kiểm tra AWS](#part-5-2-2) · [Giao diện](#part-5-2-3)
+[Công cụ](#part-5-2-1) · [Cấu hình AWS](#part-5-2-2) · [Giao diện](#part-5-2-3)
 
-## 5.2.1 Kiểm tra công cụ và tải mã nguồn {#part-5-2-1}
+## 5.2.1 Phiên bản mã nguồn và môi trường chạy {#part-5-2-1}
 
-Để đọc mã nguồn, bạn chỉ cần Git và trình soạn thảo. Chế độ **Local** cần môi trường Python và trọng số mô hình đã chuẩn bị sẵn. Khi kiểm tra AWS, hãy dùng AWS CLI, Terraform và hồ sơ chỉ đọc được cấp. Bạn chỉ cần Docker nếu muốn dựng image ở mục 5.5.
+Git xác định phiên bản mã nguồn. Chế độ Local còn phụ thuộc vào môi trường Python và bộ trọng số riêng của mô hình. Bản sao từ kho mã nguồn không có sẵn hai thành phần này. Docker phục vụ việc đóng gói chương trình xử lý ARM64 và không cần thiết khi xem kết quả đã lưu.
 
-Chạy các lệnh kiểm tra phiên bản phù hợp với môi trường của bạn:
+**Lệnh tham khảo: phiên bản công cụ và mã nguồn E1.72 (`27c7a0f`).**
 
 ```sh
 git --version
@@ -23,8 +23,6 @@ terraform version
 aws --version
 ```
 
-Tải mã nguồn và chuyển sang phiên bản dùng trong các ví dụ:
-
 ```sh
 git clone https://github.com/LUONGDUCTHINH/marstriage-ai.git
 cd marstriage-ai
@@ -33,9 +31,7 @@ git rev-parse --short HEAD
 ls services/research_v1 frontend/e1-offline infra/aws-e1
 ```
 
-Ghi lại phiên bản mã nguồn trước khi bắt đầu. Mã E1.72 công khai gồm giao diện Local, worker và hạ tầng. Phần On-demand E1.73 còn cần các tệp phát hành của nhóm ở mục 5.2.3. Nếu thiếu tệp, hãy đối chiếu lượt chạy đã lưu ở mục 5.7 thay vì gửi yêu cầu lên AWS.
-
-**Chuẩn bị phiếu ghi nhận.** Dùng một dòng riêng cho từng môi trường. Giữ mã tài khoản trong ghi chú cá nhân và thay bằng bí danh khi chia sẻ. Kiểm tra phiên bản trước khi sao chép cấu hình giữa các máy.
+Hai chế độ lưu thông tin về mỗi lần chạy theo cách khác nhau. Giá trị băm của ảnh là cơ sở đối chiếu chung vì hai tệp trùng tên vẫn có thể khác nội dung.
 
 | Trường | Máy cá nhân | AWS On-demand |
 |---|---|---|
@@ -44,9 +40,9 @@ Ghi lại phiên bản mã nguồn trước khi bắt đầu. Mã E1.72 công kh
 | Đầu ra | Mặt nạ gốc và lịch sử sửa | Trạng thái, ZIP và bản kê |
 | Hoàn tất | Đã xuất trước khi đóng | Đã kiểm tra kết quả và trạng thái dừng |
 
-## 5.2.2 Kiểm tra tài khoản AWS và cấu hình Terraform {#part-5-2-2}
+## 5.2.2 Tài khoản AWS và cấu hình Terraform {#part-5-2-2}
 
-**Chỉ dành cho AWS.** Kiểm tra xem CLI và Console có cùng dùng tài khoản phát triển được cấp và khu vực Sydney hay không. Nếu không thấy tài nguyên, hãy kiểm tra lại hồ sơ và khu vực trước. Che mã tài khoản và ARN của vai trò trong ảnh chụp chia sẻ.
+Cấu hình AWS sử dụng tài khoản phát triển tại Sydney. Tài khoản và khu vực quyết định những tài nguyên hiển thị khi người đánh giá dùng quyền chỉ đọc. Ví dụ AWS CLI dưới đây xác định môi trường mà không thay đổi tài nguyên.
 
 ```sh
 export AWS_REGION=ap-southeast-2
@@ -54,24 +50,20 @@ aws configure list
 aws sts get-caller-identity --query Arn
 ```
 
-Đối chiếu riêng cấu hình gốc, phần tích hợp và phần kích hoạt. API đã triển khai chưa chắc On-demand đã bật. Các bước dưới đây chỉ kiểm tra cấu hình. Người vận hành phụ trách triển khai.
+Cấu hình Terraform gốc mô tả hạ tầng. Phần tích hợp kết nối các thành phần, còn phần kích hoạt quyết định chế độ On-demand có nhận công việc hay không. Vì thế, API có thể tồn tại ngay cả khi hệ thống chưa nhận yêu cầu. Dự án quy định phiên bản Terraform và lưu phiên bản các provider trong tệp khóa.
 
-1. Đối chiếu khu vực Sydney (`ap-southeast-2`), môi trường E1 và vai trò được cấp. Tách quyền chạy Lambda, quyền khởi động tác vụ ECS và quyền đọc dữ liệu của worker.
-2. Đối chiếu Terraform với ràng buộc phiên bản của dự án và AWS provider với tệp khóa. Nếu có gói E1.73, hãy kiểm tra ba hàm Lambda theo `services/research_v1/ondemand/package.py`.
-3. Chạy hai phép kiểm tra ngoại tuyến sau từ gốc dự án. Nếu thiếu gói hoặc provider, ghi lại thành phần thiếu và đọc cấu hình ở các mục tiếp theo.
+Hai chương trình kiểm tra ngoại tuyến dưới đây đánh giá cấu hình gốc và phần kích hoạt. Chúng không triển khai dịch vụ và cũng không chứng minh một yêu cầu thực tế đã thành công.
 
 ```sh
 .venv/bin/python -B infra/aws-e1/check_root.py
 .venv/bin/python -B infra/aws-e1/activation/check.py
 ```
 
-**Kết quả mong đợi:** các kiểm tra cấu hình và kế hoạch giả lập hoàn tất mà không truy cập trạng thái AWS thật. Chúng không cấp quyền chạy tác vụ.
+## 5.2.3 Các chế độ giao diện và giới hạn {#part-5-2-3}
 
-## 5.2.3 Khởi chạy giao diện và xử lý lỗi thường gặp {#part-5-2-3}
+Trên máy phát triển, phiên bản cũ phục vụ [giao diện](http://localhost:5173/) tại cổng 5173. Chế độ **Local** dùng CPU và bộ mô hình riêng. Bản minh họa ngoại tuyến chỉ hiển thị kết quả có sẵn, không phân tích ảnh mới.
 
-1. Mở Terminal tại thư mục dự án. Commit `27c7a0f` là mốc E1.72. Bản E1.73 cần thêm `services/research_v1/ondemand/` và `frontend/e1-offline/cloud/demand.js`.
-2. Trên máy Mac đã chuẩn bị, kiểm tra môi trường Python và thư mục mô hình riêng. Bản sao Git mới không chứa trọng số mô hình.
-3. Các lệnh sau dành cho Local. Lệnh cuối khởi chạy phiên bản cũ và chỉ dùng khi cổng 5173 trống. Nếu On-demand đang mở, dùng ngay tab đó.
+**Thông tin môi trường và lệnh khởi chạy Local.**
 
 ```sh
 git rev-parse --short HEAD
@@ -80,18 +72,13 @@ ls -d artifacts/docker-build-e1-rc5/bundle
 .venv/bin/python -I -B frontend/e1-offline/dual/app.py --open
 ```
 
-Giữ cửa sổ Terminal mở và chọn **Local** tại [localhost:5173](http://localhost:5173/). Nếu chưa có trọng số, hãy mở ví dụ có sẵn trong bản demo ngoại tuyến. Bạn có thể xem kết quả nhưng không thể chạy mô hình trên ảnh mới.
+Bản E1.73 dùng `app.serve(demand=True)` cùng cấu hình riêng, `services/research_v1/ondemand/` và `frontend/e1-offline/cloud/demand.js`. Nhãn **AWS Cloud · On-demand** giúp phân biệt chế độ này với màn hình **HOLD** của bản cũ.
 
-**E1.73 trên máy đã cấu hình.** Kiểm tra nhãn **AWS Cloud · On-demand** tại localhost:5173. Bộ khởi chạy dùng `app.serve(demand=True)` với cấu hình riêng đã xác minh. Nếu thấy HOLD, bạn đang ở chế độ cũ. Các lệnh kiểm tra ở mục 5.2.2 không bật AWS.
+![Giao diện chọn ảnh ở chế độ Local.](../../../images/5-Workshop/local-dashboard.png)
 
-![Giao diện chọn ảnh trên máy cá nhân](../../../images/5-Workshop/local-dashboard.png)
+*Giao diện chọn ảnh ở chế độ Local.*
 
-| Hiện tượng | Kiểm tra đầu tiên |
-|---|---|
-| Lỗi import | Chạy `.venv/bin/python -m pip check` và đối chiếu môi trường với bản phát hành. |
-| Thiếu mô hình | Kiểm tra đường dẫn bundle từ thư mục gốc. Dùng ví dụ có sẵn nếu thiếu trọng số. |
-| Cổng đang bận | Dùng tab đã mở hoặc đóng tiến trình Local trước đó của bạn. |
-| Chỉ thấy Docker client | Mở Docker Desktop và kiểm tra phần Server của `docker version`. |
+Thiếu thư viện khiến Python không thể nạp mô-đun, còn thiếu trọng số khiến mô hình không thể dự đoán. Cổng đã có tiến trình sử dụng ảnh hưởng đến việc mở giao diện. Docker client không kết nối được với Docker Engine chỉ ảnh hưởng đến khâu tạo ảnh container.
 
 **Tài liệu nền E1.72**
 

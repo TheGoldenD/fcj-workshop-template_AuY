@@ -1,38 +1,29 @@
 ---
-title: "Triển khai mô hình AI với Amazon ECS và AWS Fargate"
+title: "Phân tích ảnh bằng Amazon ECS và AWS Fargate"
 weight: 5
 chapter: false
 pre: " <b> 5.5. </b> "
 aliases: ["/vi/5-workshop/5.5-configure-cloudfront/"]
 ---
 
-Hãy tìm tác vụ Fargate đã xử lý ảnh của bạn. Bạn sẽ đối chiếu bản dựng container, theo dõi cách worker tạo dự đoán và xác nhận khi nào tác vụ dừng để hệ thống nhận lượt tiếp theo.
+Dự án khởi chạy một tác vụ Fargate độc lập cho mỗi ảnh được tiếp nhận. Tác vụ nạp mô hình, xử lý tối đa một tin nhắn rồi kết thúc. Hệ thống không cần duy trì máy chủ chờ việc, nhưng mỗi lần gửi ảnh đều có thêm thời gian khởi động container.
 
 [Image trên ECR](#part-5-5-1) · [Cấu hình ECS](#part-5-5-2) · [Suy luận](#part-5-5-3) · [Vòng đời tác vụ](#part-5-5-4)
 
-## 5.5.1 Xác định image của worker trên Amazon ECR {#part-5-5-1}
+## 5.5.1 Ảnh container và phiên bản mô hình {#part-5-5-1}
 
-Để tái tạo dự đoán, bạn cần đúng trọng số mô hình, bộ giải mã ảnh, mã tiền xử lý và môi trường chạy. Container RC8 đóng gói các thành phần này cùng nhau. Ghi lại digest của image để xác định đúng bản dựng đã xử lý ảnh.
-
-Tại Sydney, mở **Amazon ECR → Private repositories** và chọn kho suy luận như hình dưới. Bắt đầu từ digest đã ghim trong định nghĩa tác vụ thay vì chọn thẻ mới nhất. Lệnh sau chỉ đọc siêu dữ liệu của image. Trước khi chạy, đặt `RELEASE_TAG` thành thẻ của bản phát hành đã duyệt.
+Container RC8 đóng gói `segformer-b0-e1-20261201` cùng bộ giải mã ảnh, mã tiền xử lý và môi trường chạy. Định nghĩa tác vụ tham chiếu đến ảnh trên Amazon ECR bằng mã SHA-256. Khác với thẻ, mã băm xác định một bản dựng cụ thể. Với ảnh hỗ trợ nhiều nền tảng, bản kê khai Linux/ARM64 xác định biến thể mà Fargate sử dụng.
 
 ```sh
 REPO=marstriage-ai/dev/inference
 aws ecr describe-images --region ap-southeast-2 --repository-name "$REPO" --image-ids imageTag="$RELEASE_TAG" --query 'imageDetails[0].imageDigest'
 ```
 
-Nếu thẻ trỏ đến một chỉ mục đa nền tảng, hãy mở mục Linux/ARM64. So sánh toàn bộ digest của tác vụ với chỉ mục hoặc manifest tương ứng. Một thẻ có thể trỏ đến bản dựng khác về sau.
+![Kho ECR riêng lưu ảnh container của chương trình xử lý, tách biệt với các gói Lambda.](../../../images/5-Workshop/console/ecr-images.jpg)
 
-1. Xác định mô hình `segformer-b0-e1-20261201`. Phân biệt gói mô hình riêng với các gói Lambda ở phần 5.3.
-2. Trong ECR, tìm ảnh container của worker đã duyệt. So sánh digest với cấu hình triển khai và kiểm tra kết quả quét của đúng digest đó. Nếu chỉ có tên thẻ, chưa đủ căn cứ để chọn phiên bản.
+*Kho ECR riêng lưu ảnh container của chương trình xử lý, tách biệt với các gói Lambda.*
 
-![Kho ECR marstriage-ai/dev/inference hiển thị ảnh SegFormer-B0 E1 phiên bản RC8, kích thước 385,56 MB.](../../../images/5-Workshop/console/ecr-images.jpg)
-
-*Kho ECR marstriage-ai/dev/inference hiển thị ảnh SegFormer-B0 E1 phiên bản RC8, kích thước 385,56 MB.*
-
-**Dựng lại image (tùy chọn).** Nếu có máy đã chuẩn bị sẵn, bạn có thể dựng lại RC8 và đối chiếu với bản phát hành đã duyệt. Nếu không, hãy chuyển sang bước kiểm tra cụm ECS. Đọc `offline/rc8/Dockerfile` từ trên xuống. Ảnh nền ghim Python 3.13 slim bằng digest. Quá trình dựng kiểm tra ARM64, cài wheel nội bộ kèm kiểm tra mã băm và chạy `pip check`. Sau đó Docker sao chép bundle, metadata triển khai, `aws_job.py` và `queue_worker.py`. Khi container khởi động, chương trình nhận tin chạy với UID 10001. Chế độ ngoại tuyến giúp tránh việc mô hình bị thay đổi do tải lại lúc chạy.
-
-Dùng máy đã chuẩn bị theo `offline/rc8/README.md`. Cần ảnh nền đã lưu, RC7, trọng số riêng, các wheel ARM64 đã khóa phiên bản và dữ liệu kiểm thử. Script dựng chuẩn bị cả những tệp phát sinh trong ngữ cảnh build. Chạy Docker trực tiếp trên bản clone mới sẽ thiếu các đầu vào đó. Nếu đã có bản candidate, bắt đầu từ bước xác minh.
+Quy trình tạo RC8 cố định phiên bản ảnh nền Python 3.13 slim, xác minh mã băm của các gói wheel ARM64 có sẵn và chạy `pip check`. Để tái tạo bản dựng cần có ảnh nền trong bộ nhớ đệm, các tệp từ RC7, trọng số riêng và dữ liệu kiểm thử. Các lệnh sau mô tả quy trình đóng gói và kiểm tra. Định nghĩa tác vụ cho biết ảnh nào thực sự đã chạy.
 
 ```sh
 .venv/bin/python -IB offline/rc8/build.py
@@ -40,17 +31,9 @@ sh offline/rc8/validate.sh
 .venv/bin/python -IB offline/check_ci.py
 ```
 
-Ghi thư mục kết quả kiểm thử và kiểm tra bằng `offline/rc8/scan.sh`. Kết quả đạt trên máy cá nhân chỉ chứng minh hành vi ở môi trường đó. Cần đối chiếu thêm bản ghi ECR và định nghĩa tác vụ đã triển khai.
+## 5.5.2 Tài nguyên, mạng và quyền của tác vụ {#part-5-5-2}
 
-## 5.5.2 Kiểm tra tác vụ ECS, kết nối mạng và vai trò IAM {#part-5-5-2}
-
-E1 xử lý từng ảnh một. Với mỗi tác vụ được tiếp nhận, Dispatcher khởi chạy một tác vụ ECS độc lập trên Fargate. Worker xử lý tối đa một thông điệp rồi thoát. Nhờ vậy hệ thống không cần duy trì worker giữa hai lượt, nhưng người dùng phải chờ container khởi động mỗi lần.
-
-Mỗi **định nghĩa tác vụ** mô tả một phiên bản worker. Một **tác vụ ECS** là một lần chạy phiên bản đó. Vì dịch vụ ECS cố duy trì số tác vụ mong muốn, E1 dùng tác vụ độc lập. Hãy kiểm tra thẻ **Tasks** ngay cả khi thẻ **Services** trống.
-
-Mở **Clusters → marstriage-ai-e1-dev → Tasks** và kiểm tra cả tác vụ đang chạy lẫn đã dừng trong khung giờ cần xem. Với lượt cũ không còn trong danh sách ECS, dùng CloudWatch và thông tin tác vụ đã lưu.
-
-Trong `integration/worker.tf`, so sánh định nghĩa tác vụ với bảng dưới. Xác nhận vai trò thực thi có thể lấy ảnh và ghi log, còn vai trò tác vụ có quyền xử lý dữ liệu cần thiết.
+Dispatcher gọi `RunTask` thay vì duy trì một dịch vụ ECS chạy liên tục. Định nghĩa tác vụ quy định tài nguyên cho mỗi lần chạy. RC8 dùng hai luồng cho OpenMP và MKL trong giới hạn này.
 
 | Thuộc tính | Giá trị tham chiếu |
 |---|---|
@@ -59,17 +42,17 @@ Trong `integration/worker.tf`, so sánh định nghĩa tác vụ với bảng d�
 | RAM | 4096 MiB (4 GiB) |
 | Network | awsvpc |
 
-![Revision 1 của worker E1 dùng Fargate, Linux/ARM64, mạng awsvpc, 2 vCPU và 4 GiB RAM.](../../../images/5-Workshop/console/ecs-definition.jpg)
+![Định nghĩa tác vụ E1 cấp 2 vCPU và 4 GiB bộ nhớ cho chương trình xử lý Linux/ARM64.](../../../images/5-Workshop/console/ecs-definition.jpg)
 
-*Revision 1 của worker E1 dùng Fargate, Linux/ARM64, mạng awsvpc, 2 vCPU và 4 GiB RAM.*
+*Định nghĩa tác vụ E1 cấp 2 vCPU và 4 GiB bộ nhớ cho chương trình xử lý Linux/ARM64.*
 
-![Trường Image của worker ghim phiên bản bằng SHA-256. Mở chi tiết RC8 trong ECR để đối chiếu toàn bộ mã băm.](../../../images/5-Workshop/console/worker-image.jpg)
+![Trường ảnh container xác định bản phát hành bằng mã băm thay vì chỉ dựa vào thẻ.](../../../images/5-Workshop/console/worker-image.jpg)
 
-*Trường Image của worker ghim phiên bản bằng SHA-256. Mở chi tiết RC8 trong ECR để đối chiếu toàn bộ mã băm.*
+*Trường ảnh container xác định bản phát hành bằng mã băm thay vì chỉ dựa vào thẻ.*
 
-Hãy xem giới hạn tài nguyên ở cấp tác vụ. Nếu mục CPU của container hiển thị 0, worker vẫn có thể dùng chung 2 vCPU được cấp cho tác vụ. RC8 đặt hai luồng cho OpenMP và MKL. Khi đánh giá bộ nhớ, hãy so sánh mức sử dụng cao nhất lúc suy luận với 4 GiB được cấp, không phải với kích thước image nén trong ECR.
+Chương trình xử lý sử dụng chế độ mạng `awsvpc`. Mạng con cần kết nối ra ECR, S3, SQS, DynamoDB và CloudWatch Logs. Do chương trình chủ động lấy tin nhắn từ hàng đợi, tác vụ không cần mở cổng web để nhận kết nối. Vai trò thực thi phục vụ việc tải ảnh container và khởi tạo nhật ký. Vai trò tác vụ cấp quyền cho các yêu cầu của ứng dụng.
 
-| Biến | Điều cần kiểm tra trước khi chạy |
+| Biến | Vai trò trong chương trình xử lý |
 |---|---|
 | `QUEUE_URL` | Trỏ đúng hàng đợi suy luận E1 tại Sydney. |
 | `JOBS_TABLE` | Worker và API cùng đọc một bảng tác vụ. |
@@ -77,54 +60,43 @@ Hãy xem giới hạn tài nguyên ở cấp tác vụ. Nếu mục CPU của co
 | `EXPECTED_ACCOUNT_ID` | Tài khoản khớp môi trường phát triển dự kiến. |
 | `AWS_EC2_METADATA_DISABLED=true` | SDK bỏ qua tra cứu metadata máy EC2. Ứng dụng nhận quyền qua task role. |
 
-Với `awsvpc`, kiểm tra card mạng của tác vụ, VPC, bảng định tuyến subnet và security group. Đối chiếu DNS cùng đường ra tới từng dịch vụ qua route hoặc endpoint thực tế. Tải ảnh thành công từ máy cá nhân chưa chứng minh subnet kết nối được ECR. Worker chủ động nhận tin nên không cần mở cổng web công khai để nhận tác vụ.
+Cấu hình tiến trình RC8 quy định các giá trị `uid=10001`, `NoNewPrivs=1`, `caps=0`, `root=ro`. Các thông số này mô tả tiến trình Linux, còn quyền truy cập tài nguyên AWS phụ thuộc vào vai trò tác vụ.
 
-Trước lúc tiến trình chạy, **execution role** hỗ trợ tải ảnh và khởi tạo log. Sau khi khởi động, **task role** cấp quyền gọi SQS, S3 và DynamoDB. Đối chiếu dòng khởi động RC8 với `uid=10001`, `NoNewPrivs=1`, `caps=0` và `root=ro`. Các giá trị này mô tả tiến trình trong container. Cần kiểm tra quyền AWS riêng.
+## 5.5.3 Xử lý ảnh và tạo kết quả {#part-5-5-3}
 
-## 5.5.3 Theo dõi quá trình tạo mặt nạ từ ảnh trên S3 {#part-5-5-3}
+![Hình 5.5.1. Chương trình xử lý chuyển phiên bản ảnh đã chọn trên S3 thành mặt nạ phân lớp và các lớp phục vụ đánh giá.](../../../images/5-Workshop/guides/inference-vi.svg)
 
-![Worker đổi kích thước ảnh từ S3 rồi chuyển cho SegFormer. Từ điểm từng lớp, worker tạo mặt nạ và bản đồ bất định rồi ghi lên S3.](../../../images/5-Workshop/guides/inference-vi.svg)
+*Hình 5.5.1. Chương trình xử lý chuyển phiên bản ảnh đã chọn trên S3 thành mặt nạ phân lớp và các lớp phục vụ đánh giá.*
 
-*Hình 5.5.1. Mặt nạ thể hiện lớp có xác suất cao nhất tại từng điểm ảnh. Điểm rà soát được tính từ nhóm điểm ảnh có entropy gốc cao nhất.*
+Thao tác ghi có điều kiện trong DynamoDB cấp quyền xử lý công việc. Chương trình đọc đúng phiên bản ảnh từ S3, chuyển sang RGB và đổi kích thước mà vẫn giữ tỷ lệ. Phần đệm lấp đầy khung 256 × 256. Do trình duyệt đã cắt ảnh trước đó, tọa độ trên ảnh gốc có thể khác tọa độ trên lưới kết quả.
 
-1. Đối chiếu mã tác vụ trong SQS với bản ghi DynamoDB. Kiểm tra bước nhận quyền xử lý có điều kiện và phiên bản ảnh mà worker đọc từ S3.
-2. Mở `bundle/predict.py` và tìm bước chuyển sang RGB. Worker giữ nguyên tỷ lệ ảnh rồi thêm vùng đệm để tạo khung 256 × 256. Trình duyệt đã cắt ảnh trước bước này.
-3. So sánh mặt nạ với bản đồ entropy. Mặt nạ cho biết lớp mô hình đã chọn. Entropy cho biết vùng nào có nhiều lớp cạnh tranh.
-4. Kiểm tra 13 tệp và bản kê `completed.json` trên S3. Xác nhận worker ghi `SUCCEEDED` trước khi xóa thông điệp SQS. [Mục 5.7](../5.7-system-integration-and-testing/#part-5-7-3) hướng dẫn cách đọc từng tệp.
+Mặt nạ hiển thị lớp địa hình có xác suất cao nhất. Entropy mô tả phân bố xác suất, còn lớp mức lưu ý có tính đến trọng số của từng loại địa hình. Vì vậy, một tảng đá lớn có thể có entropy thấp nhưng điểm lưu ý cao.
 
-Một điểm ảnh mang nhãn **đá lớn** có thể có entropy thấp nhưng điểm lưu ý địa hình cao. Mô hình có thể rất chắc chắn về lớp dự đoán trong khi cấu hình lại gán trọng số cao cho lớp đó. Hãy dùng entropy gốc để chọn ảnh cần rà soát và lớp phủ để kiểm tra đường biên.
+## 5.5.4 Vòng đời tác vụ và cách xử lý sự cố {#part-5-5-4}
 
-## 5.5.4 Xác nhận tác vụ đã dừng và tìm nguyên nhân lỗi {#part-5-5-4}
+![Hình 5.5.2. Kết quả có thể xuất hiện trước khi ECS xác nhận tác vụ đã dừng và dispatcher giải phóng lượt xử lý.](../../../images/5-Workshop/guides/task-lifecycle-vi.svg)
 
-![Dispatcher khởi chạy và xác minh tác vụ ECS đã dừng. Observer giám sát thời hạn và có thể yêu cầu dừng.](../../../images/5-Workshop/guides/task-lifecycle-vi.svg)
+*Hình 5.5.2. Kết quả có thể xuất hiện trước khi ECS xác nhận tác vụ đã dừng và dispatcher giải phóng lượt xử lý.*
 
-*Hình 5.5.2. Đường nét đứt mô tả cơ chế giám sát độc lập. Dispatcher đối chiếu ARN của tác vụ trước khi giải phóng lượt chạy.*
+Khi lượt xử lý ở trạng thái `ARMED`, dispatcher chờ tín hiệu từ hàm giám sát. Lượt chưa sử dụng hết hạn sau 115 giây. Điều kiện chuyển sang `SPENT` ngăn hai lần gọi dispatcher dùng chung một lượt. Khoảng thời gian 12 phút bắt đầu trước lệnh `RunTask`. Ở giây thứ 630, hàm giám sát yêu cầu dừng nếu tác vụ vẫn chạy. Thời điểm gửi yêu cầu có thể khác thời điểm tác vụ thực sự dừng.
 
-Khi lượt chạy ở trạng thái `ARMED`, Dispatcher chờ tín hiệu từ Observer. Lượt giữ chỗ chưa sử dụng hết hạn sau 115 giây. Phép chuyển có điều kiện sang `SPENT` chỉ cho phép một lần gọi Dispatcher sử dụng lượt này. Nếu chưa nhận được xác nhận khởi chạy, hãy kiểm tra bản ghi tác vụ ban đầu trước khi cân nhắc chạy lại.
+Chương trình lưu các tệp và bản kê khai, ghi trạng thái `SUCCEEDED` rồi xác nhận đã xử lý tin nhắn. Sau đó, ECS báo `STOPPED` cho ARN tác vụ mà dispatcher đã ghi nhận. Chỉ khi đó lượt xử lý mới có thể chuyển sang `FINISHED`. Hai mốc này phân biệt thời điểm có kết quả với thời điểm hệ thống sẵn sàng nhận ảnh mới.
 
-1. Kiểm tra đường mạng từ subnet của worker đến ECR, S3, SQS, DynamoDB và CloudWatch Logs. Nếu tác vụ dừng trước khi chạy, đọc lý do dừng và kiểm tra quyền tải container.
-2. Với E1.73 On-demand, để Dispatcher gọi `RunTask`. Không khởi chạy thêm bản sao thủ công. Theo dõi trạng thái ECS từ PENDING đến RUNNING rồi STOPPED.
-3. Đối chiếu mã thoát container, trạng thái ứng dụng và kết quả S3. Worker nhận mã qua SQS, đọc ảnh, chạy mô hình rồi lưu kết quả. Chỉ xác nhận thành công khi bản ghi là `SUCCEEDED` và bộ tệp khớp như phần 5.7.
-
-**Kiểm tra hai kết quả riêng biệt.** `SUCCEEDED` cho biết worker đã lưu kết quả. `STOPPED` cho biết tác vụ ECS đã dừng. Dispatcher chỉ ghi `FINISHED` cho lượt chạy sau khi xác nhận đúng tác vụ đã dừng. Hệ thống bắt đầu tính giới hạn 12 phút trước lệnh `RunTask`. Ở giây thứ 630, Observer yêu cầu dừng nếu tác vụ vẫn đang chạy. Hãy ghi thời điểm dừng thực tế.
-
-| Hiện tượng | Bằng chứng cần thu thập |
+| Giai đoạn gặp lỗi | Thông tin liên quan |
 |---|---|
-| Đã tải ảnh nhưng chưa có task | Đối chiếu tiếp nhận, tín hiệu giám sát và log Dispatcher trước khi tìm lỗi mô hình. |
-| Không tải được ảnh container | Kiểm tra manifest ARM64, digest, execution role và đường mạng đến ECR, S3. |
-| Nghi thiếu RAM | Ghi lý do dừng, mã thoát và số liệu bộ nhớ nếu có. Riêng mã thoát chưa đủ kết luận. |
-| Không nhận tin | Kiểm tra URL hàng đợi, khu vực, số tin hiển thị và khả năng một tiến trình khác đã nhận tin. |
-| Bị từ chối ghi S3 | Đối chiếu khóa, thao tác ghi với task role và bucket policy. Giữ tệp đã ghi để điều tra. |
+| Không có tác vụ sau khi tiếp nhận | Lượt xử lý, tín hiệu giám sát và sự kiện điều phối. |
+| Không tải được ảnh container | Bản kê khai ARM64, mã băm, vai trò thực thi và kết nối đến ECR và S3. |
+| Nghi thiếu bộ nhớ | Lý do dừng và số liệu bộ nhớ. Riêng mã thoát chưa đủ để kết luận. |
+| Không nhận được tin nhắn | URL hàng đợi, khu vực và tin nhắn do tiến trình khác đang giữ. |
+| Không ghi được lên S3 | Khóa đối tượng, thao tác yêu cầu, vai trò tác vụ và các tệp đã ghi được. |
 
-Dùng đúng ARN tác vụ trong bản ghi điều phối. Một cluster có thể có nhiều lượt ngắn cách nhau vài phút. Nếu chỉ lấy dòng mới nhất, bạn có thể gán nhầm mã thoát cho tác vụ đang kiểm tra.
+Truy vấn ECS dưới đây dùng ARN trong bản ghi điều phối. Tác vụ mới nhất trong cụm có thể thuộc về công việc khác. Việc phản hồi không có thông tin tác vụ chưa đủ để kết luận tác vụ đã kết thúc bình thường.
 
 ```sh
 aws ecs describe-tasks --region ap-southeast-2 \
   --cluster marstriage-ai-e1-dev --tasks "$TASK_ARN" \
   --query '{tasks:tasks[].{revision:taskDefinitionArn,state:lastStatus,created:createdAt,started:startedAt,stopped:stoppedAt,reason:stoppedReason,exit:containers[].exitCode},failures:failures}'
 ```
-
-Đọc `failures` trước. Danh sách task trống chưa chứng minh tác vụ đã dừng bình thường. Khi có bản ghi, đối chiếu phiên bản rồi đọc lần lượt từng mốc. Nếu thiếu thời điểm bắt đầu, ưu tiên kiểm tra quá trình cấp tài nguyên. Nếu tiến trình đã chạy và thoát với mã 0, vẫn cần kiểm tra số tin trong lô. Worker có thể kết thúc khi chưa nhận được tin dự kiến.
 
 **Tài liệu nền E1.72**
 
