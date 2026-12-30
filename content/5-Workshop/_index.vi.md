@@ -7,9 +7,7 @@ pre: " <b> 5. </b> "
 
 ## Tổng quan
 
-Trong bài thực hành này, bạn sẽ dùng **MarsTriage AI** để rà soát một ảnh địa hình sao Hỏa. Hãy chọn một tảng đá có bóng đổ, xem mô hình đặt đường biên ở đâu rồi lần theo mã tác vụ để tìm đúng phiên bản ảnh mà worker đã đọc.
-
-### Chọn cách thực hành
+Hãy bắt đầu từ [tổng quan môi trường AWS](5.1-introduction/#part-5-1-1) rồi theo dõi cách **MarsTriage AI** tạo mặt nạ từ một ảnh địa hình sao Hỏa. Bạn sẽ dùng cùng một mã tác vụ để xác định phiên bản ảnh đầu vào, kiểm tra kết quả và xác nhận thời điểm tác vụ dừng.
 
 - **Local:** Nếu máy đã có trọng số mô hình, hãy chạy thử trên CPU theo [mục 5.2](5.2-environment-and-resource-preparation/) rồi xuất bản hiệu chỉnh theo [mục 5.7](5.7-system-integration-and-testing/). Bạn không cần tài khoản AWS.
 - **Mã nguồn hoặc bản demo ngoại tuyến:** Đối chiếu cấu hình với ảnh chụp và kết quả đã lưu. Bản demo chỉ hiển thị ví dụ có sẵn, không chạy dự đoán mới.
@@ -19,22 +17,15 @@ Trong bài thực hành này, bạn sẽ dùng **MarsTriage AI** để rà soát
 
 **Dữ liệu mẫu:** Mục 5.7 dùng bộ kết quả E1.73 đã lưu tại Sydney. Các ví dụ từ phiên E1.72 có ghi chú riêng. Bạn có thể rà soát kết quả mà không cần gửi thêm ảnh.
 
-### Những điểm cần kiểm tra cho từng tác vụ
-
-| Câu hỏi | Bắt đầu từ | Bằng chứng cần giữ |
-|---|---|---|
-| Ai được phép gửi ảnh? | [5.3 · Xác thực và tiếp nhận](5.3-lambda-api-gateway/#part-5-3-2) | Phản hồi API và bí danh tác vụ |
-| Worker xử lý phiên bản ảnh nào? | [5.4 · Tải ảnh qua URL ký sẵn](5.4-s3-sqs/#part-5-4-2) | Phiên bản S3 và mã băm |
-| Khi nào tài nguyên tính toán dừng? | [5.5 · Vòng đời tác vụ](5.5-ecs-fargate/#part-5-5-9) | Bản ghi dừng đúng tác vụ ECS |
-| Kiểm tra kết quả bằng cách nào? | [5.7 · Ca kiểm thử](5.7-system-integration-and-testing/#part-5-7-6) | Bộ tệp đã xác minh và ghi chú rà soát |
-
 ## Nội dung
 
-1. [Giới thiệu](5.1-introduction/)
-2. [Chuẩn bị môi trường và tài nguyên](5.2-environment-and-resource-preparation/)
-3. [Triển khai backend với AWS Lambda và API Gateway](5.3-lambda-api-gateway/)
-4. [Cấu hình Amazon S3 và Amazon SQS](5.4-s3-sqs/)
-5. [Triển khai mô hình AI với Amazon ECS và AWS Fargate](5.5-ecs-fargate/)
-6. [Cấu hình giám sát bằng Amazon CloudWatch](5.6-configure-cloudwatch/)
-7. [Tích hợp và kiểm thử hệ thống](5.7-system-integration-and-testing/)
-8. [Dọn dẹp và quản lý chi phí](5.8-cleanup-and-cost-management/)
+| Mục | Nội dung thực hành |
+|---|---|
+| [5.1 · Giới thiệu](5.1-introduction/) | Tìm hiểu môi trường AWS và theo dõi ảnh từ lúc đăng nhập đến khi có mặt nạ địa hình. |
+| [5.2 · Chuẩn bị](5.2-environment-and-resource-preparation/) | Chọn môi trường, kiểm tra công cụ và mở giao diện. |
+| [5.3 · Lambda và API Gateway](5.3-lambda-api-gateway/) | Kiểm tra quyền gửi ảnh và đọc bản ghi tác vụ. |
+| [5.4 · S3 và SQS](5.4-s3-sqs/) | Xác định phiên bản ảnh trên S3 và theo dõi mã tác vụ qua hàng đợi. |
+| [5.5 · ECS và Fargate](5.5-ecs-fargate/) | Xác định worker và kiểm tra thời điểm tác vụ dừng. |
+| [5.6 · CloudWatch](5.6-configure-cloudwatch/) | Dùng nhật ký và chỉ số để tìm nguyên nhân thiếu kết quả hoặc hệ thống báo bận. |
+| [5.7 · Kiểm thử và rà soát](5.7-system-integration-and-testing/) | Rà soát dự đoán, xác minh bộ tệp và so sánh thời gian xử lý. |
+| [5.8 · Dọn dẹp và chi phí](5.8-cleanup-and-cost-management/) | Kiểm tra chi phí, kết thúc phiên và ghi lại tài nguyên còn lưu. |

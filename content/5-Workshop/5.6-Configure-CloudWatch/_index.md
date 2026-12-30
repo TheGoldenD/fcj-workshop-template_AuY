@@ -5,17 +5,17 @@ chapter: false
 pre: " <b> 5.6. </b> "
 ---
 
-**On this page:** [Log groups](#part-5-6-2) · [Queries](#part-5-6-3) · [Metrics](#part-5-6-4) · [Alarms](#part-5-6-6) · [Busy slot](#part-5-6-7)
+What happened to the image you uploaded? Use CloudWatch logs and metrics to find the last completed step, then check whether the worker stopped and the next job can start.
 
-## 5.6.1 Trace a missing result {#part-5-6-1}
+[Logs](#part-5-6-1) · [Metrics and alarms](#part-5-6-2) · [Busy slot](#part-5-6-3)
 
-A reviewer uploaded an image but the dashboard shows no result. Start with the job ID and the time of submission. Use **metrics** to find the affected interval, **logs** to trace the request and the **job record** to check what the application saved. Don’t resubmit while you investigate.
+## 5.6.1 Find the job in CloudWatch Logs {#part-5-6-1}
+
+If the dashboard shows no result, note the job ID and submission time before trying anything else. Don’t submit a second image while you investigate.
 
 ![Check the API, dispatcher, ECS task, worker logs, DynamoDB status and S3 manifest for the same job.](../../images/5-Workshop/guides/trace-results-en.svg)
 
 *Figure 5.6.1. Read the arrows as a checklist, not as service calls. If a record is missing, verify the time window and identifiers before moving on.*
-
-## 5.6.2 Select log groups and streams {#part-5-6-2}
 
 1. In **CloudWatch → Logs → Log groups**, choose Sydney and set the time window to UTC. Record the job ID privately. Use the same alias in each shared screenshot.
 2. Find the Review API, dispatcher, observer (`deadline`) and worker groups. Match the worker log stream to the task ID from the dispatcher. In the example, worker and observer logs remain available for seven days and API and dispatcher logs for fourteen.
@@ -31,8 +31,6 @@ A reviewer uploaded an image but the dashboard shows no result. Start with the j
 ![Worker success and batch summary](../../images/5-Workshop/console/worker-events.jpg)
 
 *The worker logged “Job succeeded” and reported one message. Check the manifest separately to confirm the browser can retrieve the complete result.*
-
-## 5.6.3 Find a job and check for retries {#part-5-6-3}
 
 In **Logs Insights**, select the log groups for this job and replace `JOB_ID_HERE` with the real ID in your private session. Start with the first event and note the last step you can confirm.
 
@@ -52,7 +50,7 @@ fields @timestamp, @logStream, @message
 | stats count(*) as events by bin(5m), @logStream, eventType
 ```
 
-## 5.6.4 Compare Lambda and queue metrics {#part-5-6-4}
+## 5.6.2 Compare metrics and plan alarms {#part-5-6-2}
 
 1. In **Metrics → Lambda**, select one function. Compare the sums of `Errors` and `Throttles` with the average `Duration` for the same interval.
 2. In **SQS**, check `ApproximateAgeOfOldestMessage` and the visible count in the dead-letter queue. If the backlog grows, look for a failed dispatch or a task that stopped before polling.
@@ -66,16 +64,12 @@ fields @timestamp, @logStream, @message
 
 *The `deadline` function runs on a schedule, including when no image is waiting. Its invocation count is not an image count.*
 
-## 5.6.5 Interpret the two monitoring windows {#part-5-6-5}
-
 | Lambda | Invocations | Mean duration | Errors | Throttles |
 |---|---:|---:|---:|---:|
 | Dispatcher | 5 | 71.461 s | 0 | 0 |
 | Deadline | 179 | 430 ms | 0 | 0 |
 
-The two screenshots cover different time windows. Read each row independently. A Lambda function can return a busy response without reporting a runtime error. To measure how long a reviewer waited, use the browser timestamps in [5.7](../5.7-system-integration-and-testing/#part-5-7-7).
-
-## 5.6.6 Plan alarms {#part-5-6-6}
+The two screenshots cover different time windows. Read each row independently. A Lambda function can return a busy response without reporting a runtime error. To measure how long a reviewer waited, use the browser timestamps in [5.7](../5.7-system-integration-and-testing/#part-5-7-5).
 
 **Optional exercise:** In **CloudWatch → Alarms → Create alarm**, preview one metric and record the resource, statistic, evaluation period and intended recipient. The examples below are suggestions. You do not need to create a live alarm.
 
@@ -83,11 +77,11 @@ The two screenshots cover different time windows. Read each row independently. A
 - Main queue — compare the age of the oldest message with normal dispatch time. For the DLQ, investigate any visible message.
 - Deadline — publish a separate signal for an unconfirmed stop and test the notification path with a controlled event. Record who checks the matching task.
 
-## 5.6.7 Investigate a busy slot after success {#part-5-6-7}
+## 5.6.3 Find out why the dashboard still says busy {#part-5-6-3}
+
+The reviewer sees a result, yet the next request reports a busy slot. Match the job ID to its ECS task ARN. Compare the worker’s success event, the ECS `STOPPED` timestamp and the slot’s `FINISHED` update. A short delay between the events is expected. If the task has stopped and the slot remains `SPENT`, preserve both records and ask the operator to reconcile them.
 
 In the recorded **E1.73** run, the RC8 startup check passed at 09:16:45.861 UTC. The worker logged success at 09:16:51.859 UTC. These events are **5.998 seconds** apart. That interval includes worker activity between the two log entries and excludes provisioning and shutdown. It does not measure inference alone.
-
-**Try this diagnosis.** The reviewer sees a result, yet the next request reports a busy slot. Match the job ID to its ECS task ARN. Compare the worker’s success event, the ECS `STOPPED` timestamp and the slot’s `FINISHED` update. A short delay between the events is expected. If the task has stopped and the slot remains `SPENT`, preserve both records and ask the operator to reconcile them.
 
 For the handover, include the UTC interval, job alias, last successful step, first missing signal and the next read-only check. Avoid including access tokens, signed URLs or raw personal identifiers in exported screenshots.
 

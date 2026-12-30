@@ -5,18 +5,16 @@ chapter: false
 pre: " <b> 5.7. </b> "
 ---
 
-**Trong trang này:** [Local](#part-5-7-2) · [AWS](#part-5-7-3) · [Kết quả](#part-5-7-4) · [Hiệu chỉnh](#part-5-7-5) · [Kiểm thử](#part-5-7-6) · [Thời gian](#part-5-7-7) · [Độ chính xác](#part-5-7-8)
+Bạn sẽ đối chiếu kết quả của cùng một ảnh trên Local và AWS On-demand, rà soát một đường biên và kiểm tra các tệp đầu ra. Sau đó, bạn sẽ đo thời gian người dùng chờ và giải thích khoảng thời gian đó gồm những bước nào.
 
-## 5.7.1 Chuẩn bị một phép so sánh có thể lặp lại {#part-5-7-1}
+[Local](#part-5-7-1) · [AWS On-demand](#part-5-7-2) · [Hiệu chỉnh](#part-5-7-3) · [Bộ tệp](#part-5-7-4) · [Thời gian](#part-5-7-5)
+
+## 5.7.1 Chuẩn bị ảnh và chạy ở chế độ Local {#part-5-7-1}
 
 Dùng cùng một ảnh cho hai lượt: **Local** (L1) và **AWS On-demand** (C1) nếu có quyền truy cập. Ghi kích thước ảnh gốc, mã băm, phiên bản ứng dụng và phiên bản mô hình. Giữ nguyên tệp gốc. Nếu chỉ có ảnh minh họa, hãy dùng chúng để tập đối chiếu và đánh dấu các ca chưa tự chạy là chờ kiểm thử.
 
-## 5.7.2 Chạy lượt đối chứng ở chế độ Local {#part-5-7-2}
-
 1. Trong **Local**, chọn ảnh JPEG hoặc PNG không quá 10 MiB và không quá 4.096 pixel mỗi chiều.
 2. Kiểm tra vùng cắt giữa ảnh rồi chọn **Phân tích AI**. Giữ lại mặt nạ gốc để đối chiếu.
-
-### Chạy thử trên CPU
 
 ![Chọn Local rồi bấm “Chọn ảnh trên máy” hoặc kéo ảnh vào vùng tải lên.](../../../images/5-Workshop/demo/frame-9.jpg)
 
@@ -32,15 +30,13 @@ Dùng cùng một ảnh cho hai lượt: **Local** (L1) và **AWS On-demand** (C
 
 Chọn hai điểm trên ảnh đã đổi kích thước: một điểm trong vùng đồng nhất và một điểm trên đường biên. Ghi lại tọa độ để đối chiếu đúng vị trí trên kết quả AWS.
 
-## 5.7.3 Chạy một yêu cầu AWS On-demand {#part-5-7-3}
+## 5.7.2 Chạy một tác vụ AWS On-demand hoặc dùng lại kết quả có sẵn {#part-5-7-2}
 
 **Kiểm tra hạn mức trước khi gửi.** Cả nhóm dùng chung hạn mức ngày. Ảnh đã được chấp nhận vẫn tính lượt dù mô hình gặp lỗi.
 
 1. Nếu đã gửi ảnh này, hãy dùng lại mã tác vụ. Bỏ qua bước 2–3 và mở kết quả trước đó.
 2. Nếu chưa gửi, chọn **AWS Cloud · On-demand**, đăng nhập qua Cognito và kiểm tra ảnh xem trước. Nếu hệ thống báo bận, chờ tác vụ trước dừng.
 3. Chọn **Phân tích AI** một lần. Giữ tab mở và ghi mã tác vụ vào ghi chú riêng. Khi giao diện hiện **13/13**, tải tệp ZIP.
-
-### Đăng nhập và theo dõi tác vụ AWS
 
 ![Trong phiên AWS Cloud, chọn “Đăng nhập AWS Cognito” để bắt đầu xác thực.](../../../images/5-Workshop/demo/frame-5.jpg)
 
@@ -56,7 +52,7 @@ Chọn hai điểm trên ảnh đã đổi kích thước: một điểm trong v
 
 Giao diện kiểm tra tiến độ khoảng 5 giây một lần trong tối đa 840 giây. Nếu trình duyệt hết thời gian chờ, hãy tra mã tác vụ cũ và tác vụ ECS tương ứng trước khi thử lại. Tác vụ có thể đã hoàn tất dù trình duyệt chưa nhận được cập nhật cuối.
 
-## 5.7.4 Đọc các lớp kết quả {#part-5-7-4}
+## 5.7.3 So sánh hai mặt nạ và ghi lại hiệu chỉnh {#part-5-7-3}
 
 | Tệp hoặc lớp ảnh | Câu hỏi cần trả lời |
 |---|---|
@@ -68,8 +64,6 @@ Giao diện kiểm tra tiến độ khoảng 5 giây một lần trong tối đa
 | `terrain_concern.npy` | Trọng số địa hình kết hợp với độ bất định đã hiệu chỉnh ra sao? Lớp minh họa này không chứng nhận an toàn tuyến đường. |
 
 Mở ảnh gốc cạnh lớp phủ. Tại hai điểm đã chọn ở lượt Local, điều chỉnh độ trong suốt và so nhãn dự đoán với bản đồ độ tin cậy và entropy. Nếu các mốc không trùng nhau, hãy kiểm tra cách cắt ảnh và thêm vùng đệm trước.
-
-### So sánh kết quả AWS và Local
 
 ![Giao diện AWS xác nhận 13/13 tệp. Chọn “Phân đoạn” để đối chiếu mặt nạ với ảnh gốc.](../../../images/5-Workshop/demo/aws-mask.jpg)
 
@@ -85,9 +79,7 @@ Mở ảnh gốc cạnh lớp phủ. Tại hai điểm đã chọn ở lượt L
 
 Pixel có xác suất `[0.50, 0.50, 0, 0]` có entropy chuẩn hóa bằng 0,5. Pixel có xác suất `[0.50, 0.25, 0.25, 0]` có entropy bằng 0,75. Cả hai đều có cùng xác suất lớn nhất. Hãy xem những lớp nào cạnh tranh trước khi kết luận về vùng sáng trên bản đồ entropy.
 
-### Thực hành · Tính lại điểm rà soát
-
-Tại thư mục đã giải nén, mở mảng entropy chưa hiệu chỉnh. Khung 256 × 256 có 65.536 giá trị. Lấy 10% và làm tròn lên được 6.554 pixel. Phép tính sau giữ phần đệm và dùng ngưỡng trong cấu hình E1.
+**Tính lại điểm rà soát.** Tại thư mục đã giải nén, mở mảng entropy chưa hiệu chỉnh. Khung 256 × 256 có 65.536 giá trị. Lấy 10% và làm tròn lên được 6.554 pixel. Phép tính sau giữ phần đệm và dùng ngưỡng trong cấu hình E1.
 
 ```python
 import math
@@ -102,8 +94,6 @@ print(k, score, score >= 0.5229944672944172)
 ```
 
 Đối chiếu điểm với `uncertainty_top10_mean_entropy` trong `result.json`. Sai số nhỏ có thể do độ chính xác số học. Nếu chênh lệch lớn, kiểm tra xem có dùng nhầm mảng đã hiệu chỉnh, ảnh PNG xem trước hay bộ kết quả của lượt khác không. Khi gần ngưỡng, hãy xem giá trị gốc trước khi kết luận cờ rà soát thay đổi.
-
-## 5.7.5 Ghi lại hiệu chỉnh của người rà soát {#part-5-7-5}
 
 Trong **Local**, chọn vùng dự đoán vượt qua đường biên nhìn thấy trên ảnh. Chọn lớp phù hợp, sửa vùng đó rồi xác nhận. Trước khi tải lại trang, hãy xuất riêng mặt nạ gốc, mặt nạ đã sửa và lịch sử chỉnh sửa.
 
@@ -128,7 +118,11 @@ assert changed.any() and not outside.any()
 print(int(changed.sum()))
 ```
 
-## 5.7.6 Ca kiểm thử và bằng chứng {#part-5-7-6}
+**Đo độ trùng khớp của từng lớp.** Với một lớp, hãy đếm số điểm ảnh đúng (TP), gán thừa (FP) và bỏ sót (FN). Nếu có 80 điểm đúng, 10 điểm thừa và 20 điểm bị bỏ sót thì **IoU = 80 / (80 + 10 + 20) ≈ 0,727**. Lấy trung bình IoU của các lớp hợp lệ để tính mIoU. Khi đánh giá, hãy dùng nhãn đã được kiểm tra độc lập.
+
+Theo thẻ mô hình, mIoU của E1 là **0,831145** trên tập xác thực và **0,769658** trên tập `test_min3` trước đó. Nhóm dùng tập xác thực để chọn mô hình. Hai điểm này không cho biết hiệu quả của việc sửa nhãn. Để đánh giá, hãy đối chiếu mặt nạ gốc và mặt nạ đã sửa với cùng một bộ nhãn độc lập.
+
+## 5.7.4 Ghi kết quả kiểm thử và xác minh bộ tệp đầu ra {#part-5-7-4}
 
 Dùng bảng sau làm kế hoạch kiểm thử. **Đã quan sát** là kết quả của phiên mẫu. Chỉ ghi đạt cho lượt của bạn khi thu thập đủ bằng chứng tương ứng. Hãy mô phỏng các tình huống hết hạn mức và lỗi trong môi trường giả lập.
 
@@ -147,9 +141,7 @@ Dùng bảng sau làm kế hoạch kiểm thử. **Đã quan sát** là kết qu
 
 Bộ kết quả gồm bốn tệp ảnh, bốn mảng NumPy, bốn ảnh xem trước và một tệp JSON. Không tính các bản sửa thủ công hay bản kê riêng trên S3 vào bộ này.
 
-### Xác minh bộ kết quả E1.73 On-demand
-
-Bài thực hành ghi nhận một tác vụ E1.73 thành công tại Sydney ngày 30/12/2026. Mã băm của 13 tệp khớp với bản kê `completed.json`. Chỉ dùng danh sách mẫu cho bộ tệp đã lưu đó. Với lượt mới, hãy dùng bản kê của **chính tác vụ bạn vừa chạy**.
+**Bộ tệp mẫu.** Bài thực hành ghi nhận một tác vụ E1.73 thành công tại Sydney ngày 30/12/2026. Mã băm của 13 tệp khớp với bản kê `completed.json`. Chỉ dùng danh sách mẫu cho bộ tệp đã lưu đó. Với lượt mới, hãy dùng bản kê của **chính tác vụ bạn vừa chạy**.
 
 Nếu có tệp ZIP gốc, hãy lưu đoạn mã thành `verify.py` trong cùng thư mục rồi chạy `python3 verify.py`. Chương trình đọc trực tiếp tệp nén, kiểm tra tên tệp và báo tệp đầu tiên có mã băm không khớp.
 
@@ -183,7 +175,7 @@ with ZipFile("E1.73-results.zip") as archive:
 print("Đã xác minh đủ 13 tệp")
 ```
 
-## 5.7.7 Đối chiếu thời gian khởi động, xử lý và chờ kết quả {#part-5-7-7}
+## 5.7.5 So sánh thời gian chạy tác vụ và thời gian chờ {#part-5-7-5}
 
 Dùng cùng một mã tác vụ và múi giờ khi tính thời gian. Bảng dưới ghi số liệu của phiên **E1.72** trước đó. Hãy so các khoảng trong cùng phiên. Nhật ký E1.73 ở mục 5.6 chỉ ghi một phần của tác vụ khác.
 
@@ -196,17 +188,9 @@ Dùng cùng một mã tác vụ và múi giờ khi tính thời gian. Bảng dư
 
 Khi so sánh Local với AWS, hãy đo từ cùng thao tác nhấn nút đến khi xác minh xong cùng loại kết quả. Dùng đúng ảnh và phiên bản mô hình. Ghi riêng lần chạy đầu để thời gian khởi động không làm sai lệch các lần sau.
 
-### So sánh thời gian mô hình với thời gian người dùng chờ
-
 Tìm `model_load_seconds` và `single_warm_forward_and_postprocess_seconds` trong metadata kết quả nếu có. Trường đầu mô tả khởi tạo mô hình. Trong `predict.py`, đồng hồ của trường sau bắt đầu trước khi chuẩn bị ảnh và kết thúc sau khi tính các bản đồ dự đoán. Thời gian này chưa gồm tải ảnh lên từ trình duyệt hay tải ZIP về. Ghi rõ phạm vi từng khoảng khi lập bảng hiệu năng.
 
 Nếu thời gian mô hình của hai lượt gần nhau nhưng một lượt khiến người dùng chờ lâu hơn, hãy xem khoảng từ lúc gửi đến khi task bắt đầu. Sau đó so khoảng từ lúc worker báo thành công đến lần trình duyệt đọc được kết quả. Hai kiểm tra này giúp phân biệt chậm khởi động với chậm phát hiện kết quả đã có.
-
-## 5.7.8 Đọc kết quả đánh giá mô hình {#part-5-7-8}
-
-Với một lớp, đếm số điểm ảnh đúng (TP), gán thừa (FP) và bỏ sót (FN). Nếu có 80 điểm đúng, 10 điểm thừa và 20 điểm bị bỏ sót thì **IoU = 80 / (80 + 10 + 20) ≈ 0,727**. Lấy trung bình IoU của các lớp hợp lệ để tính mIoU. Khi đánh giá, hãy dùng nhãn đã được kiểm tra độc lập.
-
-Theo thẻ mô hình, mIoU của E1 là **0,831145** trên tập xác thực và **0,769658** trên tập `test_min3` trước đó. Nhóm dùng tập xác thực để chọn mô hình. Hai điểm này không cho biết hiệu quả của việc sửa nhãn. Để đánh giá, hãy đối chiếu mặt nạ gốc và mặt nạ đã sửa với cùng một bộ nhãn độc lập.
 
 **Kết quả cần nộp:** Ghi phiên bản ảnh, kết quả đối chiếu bộ tệp, trạng thái tác vụ và một đường biên có chú thích. Giải thích cờ rà soát có giúp bạn tìm ra vấn đề hay không. Mã băm khớp xác nhận bạn nhận đúng tệp, còn độ chính xác của nhãn cần được kiểm tra trên ảnh.
 

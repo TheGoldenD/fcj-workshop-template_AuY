@@ -5,15 +5,15 @@ chapter: false
 pre: " <b> 5.2. </b> "
 ---
 
-**On this page:** [Tools](#part-5-2-2) · [Source code](#part-5-2-3) · [Terraform](#part-5-2-5) · [Dashboard](#part-5-2-6) · [Troubleshooting](#part-5-2-7)
+Choose how you’ll follow the workshop, check the tools you need and open the dashboard. If you have AWS access, you’ll also confirm the account and Region before inspecting any resources.
 
-## 5.2.1 Choose your environment {#part-5-2-1}
+[Tools](#part-5-2-1) · [AWS checks](#part-5-2-2) · [Dashboard](#part-5-2-3)
 
-For a source review, you only need Git and a text editor. To run **Local**, use a workstation with the Python environment and model weights already installed. To inspect AWS, use your assigned read-only profile. Docker is only required for the optional container build in section 5.5.
+## 5.2.1 Check your tools and get the source code {#part-5-2-1}
 
-## 5.2.2 Install and check tools {#part-5-2-2}
+For a source review, you only need Git and a text editor. **Local** requires a prepared Python environment and model weights. For the AWS checks, use the AWS CLI, Terraform and your assigned read-only profile. You only need Docker for the optional build in 5.5.
 
-Run only the checks for your chosen path. Use Git for the source review, Python for Local, and the AWS CLI and Terraform for the infrastructure checks. Check Docker only if you plan to build the worker in 5.5.
+Run the version checks that apply to your setup:
 
 ```sh
 git --version
@@ -23,7 +23,7 @@ terraform version
 aws --version
 ```
 
-## 5.2.3 Locate the project files {#part-5-2-3}
+Clone the project and check out the revision used for the examples:
 
 ```sh
 git clone https://github.com/LUONGDUCTHINH/marstriage-ai.git
@@ -33,17 +33,7 @@ git rev-parse --short HEAD
 ls services/research_v1 frontend/e1-offline infra/aws-e1
 ```
 
-Record the revision before you start. The public E1.72 source covers the Local dashboard, queue worker and infrastructure. The E1.73 On-demand exercise also needs the team’s release files listed in 5.2.6. If they are missing, follow the recorded run in 5.7 instead of attempting a cloud submission.
-
-## 5.2.4 Confirm account and region {#part-5-2-4}
-
-```sh
-export AWS_REGION=ap-southeast-2
-aws configure list
-aws sts get-caller-identity --query Arn
-```
-
-**AWS only.** Verify that the CLI and console use the assigned development account and the Sydney Region. If the resources are missing, check the profile and Region first. Keep the account ID and role ARN out of shared screenshots.
+Record the revision before you start. The public E1.72 source covers the Local dashboard, queue worker and infrastructure. The E1.73 On-demand exercise also needs the team’s release files listed in 5.2.3. If they are missing, follow the recorded run in 5.7 instead of attempting a cloud submission.
 
 **Prepare a run record.** Use a separate row for each environment. Keep account identifiers in your own notes and use short aliases in a shared report. Check the release before copying settings between workstations.
 
@@ -54,7 +44,15 @@ aws sts get-caller-identity --query Arn
 | Output | Original mask and correction history | Job status, archive and manifest |
 | Completion | Export saved before closing | Result verified and task stop checked |
 
-## 5.2.5 Review the Terraform configuration {#part-5-2-5}
+## 5.2.2 Check the AWS account and Terraform settings {#part-5-2-2}
+
+**AWS only.** Verify that the CLI and console use the assigned development account and the Sydney Region. If the resources are missing, check the profile and Region first. Keep the account ID and role ARN out of shared screenshots.
+
+```sh
+export AWS_REGION=ap-southeast-2
+aws configure list
+aws sts get-caller-identity --query Arn
+```
 
 Compare the root, integration and activation configurations separately. A deployed API does not tell you whether On-demand is enabled. Review the configuration here. The operator handles deployment.
 
@@ -69,7 +67,7 @@ Compare the root, integration and activation configurations separately. A deploy
 
 **Expected result:** configuration and mock plan checks finish without reading live AWS state. They do not authorize a job.
 
-## 5.2.6 Start the Local dashboard {#part-5-2-6}
+## 5.2.3 Start the dashboard and resolve startup issues {#part-5-2-3}
 
 1. Open Terminal at the project root. Commit `27c7a0f` marks E1.72. E1.73 also requires `services/research_v1/ondemand/` and `frontend/e1-offline/cloud/demand.js`.
 2. On the prepared Mac, check the Python environment and private model directory. A fresh clone omits model weights.
@@ -84,11 +82,9 @@ ls -d artifacts/docker-build-e1-rc5/bundle
 
 Keep the terminal open and select **Local** at [localhost:5173](http://localhost:5173/). If you don’t have the weights, use the prepared example in the offline demo. You can inspect its results but cannot run inference on a new image.
 
-**E1.73 on a configured workstation.** Look for **AWS Cloud · On-demand** at localhost:5173. Its launcher uses `app.serve(demand=True)` with verified private configuration. HOLD indicates the legacy mode. The checks in 5.2.5 do not enable AWS.
+**E1.73 on a configured workstation.** Look for **AWS Cloud · On-demand** at localhost:5173. Its launcher uses `app.serve(demand=True)` with verified private configuration. HOLD indicates the legacy mode. The checks in 5.2.2 do not enable AWS.
 
 ![Local image selection screen](../../images/5-Workshop/local-dashboard.png)
-
-## 5.2.7 Diagnose startup failures {#part-5-2-7}
 
 | Symptom | First check |
 |---|---|

@@ -5,15 +5,15 @@ chapter: false
 pre: " <b> 5.2. </b> "
 ---
 
-**Trong trang này:** [Công cụ](#part-5-2-2) · [Mã nguồn](#part-5-2-3) · [Terraform](#part-5-2-5) · [Giao diện](#part-5-2-6) · [Xử lý lỗi](#part-5-2-7)
+Hãy chọn cách thực hành, kiểm tra các công cụ cần thiết rồi mở giao diện. Nếu có quyền truy cập AWS, bạn sẽ xác nhận tài khoản và khu vực trước khi kiểm tra tài nguyên.
 
-## 5.2.1 Chọn môi trường {#part-5-2-1}
+[Công cụ](#part-5-2-1) · [Kiểm tra AWS](#part-5-2-2) · [Giao diện](#part-5-2-3)
 
-Nếu chỉ đọc mã nguồn, bạn cần Git và trình soạn thảo. Để chạy **Local**, hãy dùng máy đã cài môi trường Python và có sẵn trọng số mô hình. Để kiểm tra AWS, dùng hồ sơ chỉ đọc được cấp. Bạn chỉ cần Docker khi thực hiện phần dựng container ở mục 5.5.
+## 5.2.1 Kiểm tra công cụ và tải mã nguồn {#part-5-2-1}
 
-## 5.2.2 Cài đặt và kiểm tra công cụ {#part-5-2-2}
+Để đọc mã nguồn, bạn chỉ cần Git và trình soạn thảo. Chế độ **Local** cần môi trường Python và trọng số mô hình đã chuẩn bị sẵn. Khi kiểm tra AWS, hãy dùng AWS CLI, Terraform và hồ sơ chỉ đọc được cấp. Bạn chỉ cần Docker nếu muốn dựng image ở mục 5.5.
 
-Chỉ kiểm tra công cụ cần cho cách thực hành đã chọn. Dùng Git để đọc mã nguồn, Python để chạy Local, AWS CLI và Terraform để kiểm tra hạ tầng. Chỉ cần kiểm tra Docker nếu bạn dự định dựng image của worker ở mục 5.5.
+Chạy các lệnh kiểm tra phiên bản phù hợp với môi trường của bạn:
 
 ```sh
 git --version
@@ -23,7 +23,7 @@ terraform version
 aws --version
 ```
 
-## 5.2.3 Tìm các tệp cần dùng {#part-5-2-3}
+Tải mã nguồn và chuyển sang phiên bản dùng trong các ví dụ:
 
 ```sh
 git clone https://github.com/LUONGDUCTHINH/marstriage-ai.git
@@ -33,17 +33,7 @@ git rev-parse --short HEAD
 ls services/research_v1 frontend/e1-offline infra/aws-e1
 ```
 
-Ghi lại phiên bản mã nguồn trước khi bắt đầu. Mã E1.72 công khai gồm giao diện Local, worker và hạ tầng. Phần On-demand E1.73 còn cần các tệp phát hành của nhóm ở mục 5.2.6. Nếu thiếu tệp, hãy đối chiếu lượt chạy đã lưu ở mục 5.7 thay vì gửi yêu cầu lên AWS.
-
-## 5.2.4 Xác nhận tài khoản và khu vực {#part-5-2-4}
-
-```sh
-export AWS_REGION=ap-southeast-2
-aws configure list
-aws sts get-caller-identity --query Arn
-```
-
-**Chỉ dành cho AWS.** Kiểm tra xem CLI và Console có cùng dùng tài khoản phát triển được cấp và khu vực Sydney hay không. Nếu không thấy tài nguyên, hãy kiểm tra lại hồ sơ và khu vực trước. Che mã tài khoản và ARN của vai trò trong ảnh chụp chia sẻ.
+Ghi lại phiên bản mã nguồn trước khi bắt đầu. Mã E1.72 công khai gồm giao diện Local, worker và hạ tầng. Phần On-demand E1.73 còn cần các tệp phát hành của nhóm ở mục 5.2.3. Nếu thiếu tệp, hãy đối chiếu lượt chạy đã lưu ở mục 5.7 thay vì gửi yêu cầu lên AWS.
 
 **Chuẩn bị phiếu ghi nhận.** Dùng một dòng riêng cho từng môi trường. Giữ mã tài khoản trong ghi chú cá nhân và thay bằng bí danh khi chia sẻ. Kiểm tra phiên bản trước khi sao chép cấu hình giữa các máy.
 
@@ -54,7 +44,15 @@ aws sts get-caller-identity --query Arn
 | Đầu ra | Mặt nạ gốc và lịch sử sửa | Trạng thái, ZIP và bản kê |
 | Hoàn tất | Đã xuất trước khi đóng | Đã kiểm tra kết quả và trạng thái dừng |
 
-## 5.2.5 Kiểm tra cấu hình Terraform {#part-5-2-5}
+## 5.2.2 Kiểm tra tài khoản AWS và cấu hình Terraform {#part-5-2-2}
+
+**Chỉ dành cho AWS.** Kiểm tra xem CLI và Console có cùng dùng tài khoản phát triển được cấp và khu vực Sydney hay không. Nếu không thấy tài nguyên, hãy kiểm tra lại hồ sơ và khu vực trước. Che mã tài khoản và ARN của vai trò trong ảnh chụp chia sẻ.
+
+```sh
+export AWS_REGION=ap-southeast-2
+aws configure list
+aws sts get-caller-identity --query Arn
+```
 
 Đối chiếu riêng cấu hình gốc, phần tích hợp và phần kích hoạt. API đã triển khai chưa chắc On-demand đã bật. Các bước dưới đây chỉ kiểm tra cấu hình. Người vận hành phụ trách triển khai.
 
@@ -69,7 +67,7 @@ aws sts get-caller-identity --query Arn
 
 **Kết quả mong đợi:** các kiểm tra cấu hình và kế hoạch giả lập hoàn tất mà không truy cập trạng thái AWS thật. Chúng không cấp quyền chạy tác vụ.
 
-## 5.2.6 Khởi chạy giao diện Local {#part-5-2-6}
+## 5.2.3 Khởi chạy giao diện và xử lý lỗi thường gặp {#part-5-2-3}
 
 1. Mở Terminal tại thư mục dự án. Commit `27c7a0f` là mốc E1.72. Bản E1.73 cần thêm `services/research_v1/ondemand/` và `frontend/e1-offline/cloud/demand.js`.
 2. Trên máy Mac đã chuẩn bị, kiểm tra môi trường Python và thư mục mô hình riêng. Bản sao Git mới không chứa trọng số mô hình.
@@ -84,11 +82,9 @@ ls -d artifacts/docker-build-e1-rc5/bundle
 
 Giữ cửa sổ Terminal mở và chọn **Local** tại [localhost:5173](http://localhost:5173/). Nếu chưa có trọng số, hãy mở ví dụ có sẵn trong bản demo ngoại tuyến. Bạn có thể xem kết quả nhưng không thể chạy mô hình trên ảnh mới.
 
-**E1.73 trên máy đã cấu hình.** Kiểm tra nhãn **AWS Cloud · On-demand** tại localhost:5173. Bộ khởi chạy dùng `app.serve(demand=True)` với cấu hình riêng đã xác minh. Nếu thấy HOLD, bạn đang ở chế độ cũ. Các lệnh kiểm tra ở mục 5.2.5 không bật AWS.
+**E1.73 trên máy đã cấu hình.** Kiểm tra nhãn **AWS Cloud · On-demand** tại localhost:5173. Bộ khởi chạy dùng `app.serve(demand=True)` với cấu hình riêng đã xác minh. Nếu thấy HOLD, bạn đang ở chế độ cũ. Các lệnh kiểm tra ở mục 5.2.2 không bật AWS.
 
 ![Giao diện chọn ảnh trên máy cá nhân](../../../images/5-Workshop/local-dashboard.png)
-
-## 5.2.7 Xử lý lỗi khởi động {#part-5-2-7}
 
 | Hiện tượng | Kiểm tra đầu tiên |
 |---|---|

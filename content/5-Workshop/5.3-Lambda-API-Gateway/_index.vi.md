@@ -6,15 +6,13 @@ pre: " <b> 5.3. </b> "
 aliases: ["/vi/5-workshop/5.3-deploy-backend-ec2/"]
 ---
 
-**Trong trang này:** [Đăng nhập](#part-5-3-2) · [Lambda](#part-5-3-3) · [Các tuyến API](#part-5-3-4) · [Bản ghi](#part-5-3-5) · [Lỗi HTTP](#part-5-3-6)
+Bạn sẽ theo dõi một yêu cầu gửi ảnh qua Cognito, API Gateway và Lambda, kiểm tra ai được phép xem kết quả rồi dùng mã tác vụ để xác định hệ thống đã tiếp nhận ảnh hay chưa.
 
-## 5.3.1 Theo dõi yêu cầu trong lúc mô hình xử lý ảnh {#part-5-3-1}
+[Đăng nhập và Lambda](#part-5-3-1) · [Yêu cầu HTTP](#part-5-3-2) · [Bản ghi tác vụ](#part-5-3-3)
 
-Hãy theo dõi một tác vụ từ lúc tải ảnh lên đến khi nhận kết quả. API trả mã tác vụ trước khi mô hình chạy nên trình duyệt có thể hỏi tiến độ mà không cần giữ kết nối ban đầu. Ảnh được tải trực tiếp lên S3.
+## 5.3.1 Kiểm tra đăng nhập và ba hàm Lambda {#part-5-3-1}
 
 API Gateway xác minh token rồi chuyển yêu cầu đến hàm Lambda Review API. Hàm này kiểm tra người gọi có quyền truy cập tác vụ hay không.
-
-## 5.3.2 Cognito và quyền sở hữu tác vụ {#part-5-3-2}
 
 ![Xác thực và API](../../../images/5-Workshop/guides/03-vi.svg)
 
@@ -23,8 +21,6 @@ API Gateway xác minh token rồi chuyển yêu cầu đến hàm Lambda Review 
 1. Trong Cognito, tìm **User Pool** của môi trường. Đây là nơi quản lý người dùng và xác định bên phát hành token. Mở **App Client** của trình duyệt và so sánh URL chuyển hướng với tên miền, cổng và đường dẫn thật. Chỉ cần sai cổng là trình duyệt có thể không quay lại ứng dụng sau đăng nhập.
 2. Với PKCE, trình duyệt tạo một chuỗi xác minh, gửi giá trị thử thách dẫn xuất từ chuỗi đó rồi trình chuỗi gốc khi đổi mã ủy quyền lấy token. Ứng dụng giữ token trong bộ nhớ. Hãy đăng nhập từ giao diện và giữ tab mở trong lúc thực hành.
 3. Đối chiếu issuer và audience của bộ xác thực JWT với User Pool và App Client. Sau đó ứng dụng đối chiếu chủ sở hữu đã xác thực với mã băm cấu hình. Tài khoản hợp lệ vẫn có thể gặp `403`. Biết mã tác vụ chưa đủ để đọc kết quả.
-
-## 5.3.3 Xác minh các hàm Lambda đã triển khai {#part-5-3-3}
 
 1. Trong Lambda, tìm tiền tố `marstriage-ai-e1-dev-`. Xác định API (`review-api`), điều phối (`dispatcher`) và giám sát thời hạn (`deadline`).
 2. Trong `lambda.tf`, đối chiếu tệp ZIP, mã băm, vai trò và cấu hình của từng hàm với bản phát hành được duyệt. Kiểm tra bảng lưu tác vụ và bảng lưu đánh giá trong cấu hình DynamoDB.
@@ -39,8 +35,6 @@ API Gateway xác minh token rồi chuyển yêu cầu đến hàm Lambda Review 
 
 Khi có lỗi, hãy tìm hàm đã thực hiện lệnh gọi. Review API gọi Dispatcher bất đồng bộ. Dispatcher gọi ECS để chạy worker. Nếu tải ảnh thành công nhưng không thấy tác vụ ECS, hãy kiểm tra nhật ký Dispatcher.
 
-### Thực hành · Đối chiếu bản phát hành mà không gọi hàm
-
 Dùng lệnh chỉ đọc sau để đối chiếu bộ nhớ, thời gian chờ và tên hàm xử lý với bản phát hành đã duyệt. Nếu số liệu khác nhau, hãy kiểm tra cấu hình kích hoạt.
 
 ```sh
@@ -53,9 +47,11 @@ for suffix in review-api dispatcher deadline; do
 done
 ```
 
-## 5.3.4 Theo dõi bốn tuyến HTTP {#part-5-3-4}
+## 5.3.2 Theo dõi yêu cầu API và xử lý lỗi HTTP {#part-5-3-2}
 
-**Dùng cùng một mã tác vụ cho các mục còn lại.** Nếu có dữ liệu từ lượt chạy trước, hãy dùng lại. Nếu được phép chạy trên AWS, mở thẻ **Network** của trình duyệt, làm theo [mục 5.7.3](../5.7-system-integration-and-testing/#part-5-7-3) một lần rồi quay lại đây với mã tác vụ. Nếu chỉ có mã nguồn, hãy dùng ví dụ ở mục [5.3.6](#part-5-3-6).
+Hãy theo dõi một tác vụ từ lúc tải ảnh lên đến khi nhận kết quả. API trả mã tác vụ trước khi mô hình chạy nên trình duyệt có thể hỏi tiến độ mà không cần giữ kết nối ban đầu. Ảnh được tải trực tiếp lên S3.
+
+**Dùng cùng một mã tác vụ cho các mục còn lại.** Nếu có dữ liệu từ lượt chạy trước, hãy dùng lại. Nếu được phép chạy trên AWS, mở thẻ **Network** của trình duyệt, làm theo [mục 5.7.2](../5.7-system-integration-and-testing/#part-5-7-2) một lần rồi quay lại đây với mã tác vụ. Nếu chỉ có mã nguồn, hãy đối chiếu yêu cầu và phản hồi mẫu bên dưới.
 
 1. Mở `integration/web.tf`. Xác định HTTP API, Lambda integration và JWT authorizer. Đối chiếu issuer và audience với Cognito, rồi kiểm tra CORS cho đúng địa chỉ giao diện.
 2. Kiểm tra bốn tuyến dưới đây trong cấu hình E1.73 đã duyệt. Bản mã nguồn E1.72 công khai có thể chưa có các tuyến này.
@@ -81,24 +77,6 @@ Trình duyệt gửi ảnh lên S3 **giữa hai yêu cầu POST**. Không đưa 
 | Kết quả | Sau khi thành công, đối chiếu bộ tệp với mục 5.7. |
 
 Trong API Gateway, theo **Routes → Integration** cho từng phương thức. Kiểm tra Lambda đích và stage đã triển khai. Đối chiếu nguồn được phép với đúng origin của trình duyệt. Nếu API hoạt động nhưng trình duyệt chặn PUT lên S3, hãy kiểm tra riêng CORS của bucket. Đọc phản hồi OPTIONS trước khi kết luận Lambda lỗi.
-
-## 5.3.5 DynamoDB và cập nhật có điều kiện {#part-5-3-5}
-
-![Trạng thái tác vụ và lượt chạy](../../../images/5-Workshop/guides/04-vi.svg)
-
-*Các hàng trên cho biết trạng thái xử lý ảnh. Hàng cuối theo dõi lượt chạy. Ảnh có thể đã xử lý xong khi lượt chạy vẫn chưa được giải phóng.*
-
-Trong **Explore items**, chọn bảng jobs và tra bằng khóa phân vùng `job_id`. Đọc `status`, `input_key`, `input_version_id` và `attempt_count` nếu có. Truy vấn trực tiếp bằng khóa phù hợp với việc đọc tiến độ nhiều lần. Lịch sử rà soát lưu riêng để việc sửa nhãn vẫn giữ được dự đoán ban đầu.
-
-Bảng điều phối dùng `name` làm khóa. Trong cùng một giao dịch, DynamoDB ghi nhận tác vụ, giữ lượt chạy và tăng bộ đếm ngày. Hai người có thể cùng tải ảnh lên, nhưng tại một thời điểm chỉ một người giữ được lượt chạy.
-
-### Điều gì xảy ra khi qua ngày mới?
-
-Nếu bạn bắt đầu tải ảnh lúc 23:59 và API chấp nhận lúc 00:01 giờ Việt Nam, hệ thống tính lượt cho ngày mới. Mốc quyết định là thời điểm tiếp nhận ảnh.
-
-Nếu trình duyệt mất phản hồi sau khi hệ thống đã tiếp nhận ảnh, hãy tra mã tác vụ cũ trước khi gửi lại. Hệ thống có thể đã tính lượt cho tác vụ đó.
-
-## 5.3.6 Đọc phản hồi và chẩn đoán lỗi {#part-5-3-6}
 
 Ví dụ dưới đây mô tả cấu trúc yêu cầu ban đầu và phản hồi khi xác nhận tải xong. Kích thước, mã tác vụ và giá trị rút gọn chỉ để minh họa. Hãy để ứng dụng tính checksum từ tệp thực.
 
@@ -126,6 +104,20 @@ HTTP/1.1 200 OK
 | 409 | Đọc thông báo để phân biệt ảnh không hợp lệ, yêu cầu trùng và lượt chạy đang bận. |
 | 429 | Đối chiếu hạn mức chung và ngày tiếp nhận theo UTC+7. |
 | 503 | Phân biệt HOLD và chưa xác nhận điều phối. Kiểm tra tác vụ cũ trước khi cân nhắc gửi mới. |
+
+## 5.3.3 Kiểm tra trạng thái tác vụ và hạn mức ngày trong DynamoDB {#part-5-3-3}
+
+![Trạng thái tác vụ và lượt chạy](../../../images/5-Workshop/guides/04-vi.svg)
+
+*Các hàng trên cho biết trạng thái xử lý ảnh. Hàng cuối theo dõi lượt chạy. Ảnh có thể đã xử lý xong khi lượt chạy vẫn chưa được giải phóng.*
+
+Trong **Explore items**, chọn bảng jobs và tra bằng khóa phân vùng `job_id`. Đọc `status`, `input_key`, `input_version_id` và `attempt_count` nếu có. Truy vấn trực tiếp bằng khóa phù hợp với việc đọc tiến độ nhiều lần. Lịch sử rà soát lưu riêng để việc sửa nhãn vẫn giữ được dự đoán ban đầu.
+
+Bảng điều phối dùng `name` làm khóa. Trong cùng một giao dịch, DynamoDB ghi nhận tác vụ, giữ lượt chạy và tăng bộ đếm ngày. Hai người có thể cùng tải ảnh lên, nhưng tại một thời điểm chỉ một người giữ được lượt chạy.
+
+**Tính lượt vào ngày nào?** Nếu bạn bắt đầu tải ảnh lúc 23:59 và API chấp nhận lúc 00:01 giờ Việt Nam, hệ thống tính lượt cho ngày mới. Mốc quyết định là thời điểm tiếp nhận ảnh.
+
+Nếu trình duyệt mất phản hồi sau khi hệ thống đã tiếp nhận ảnh, hãy tra mã tác vụ cũ trước khi gửi lại. Hệ thống có thể đã tính lượt cho tác vụ đó.
 
 **Tài liệu nền E1.72**
 
