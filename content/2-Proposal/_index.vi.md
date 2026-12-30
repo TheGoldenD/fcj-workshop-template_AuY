@@ -14,9 +14,11 @@ pre: " <b> 2. </b> "
 
 ### 1. Tóm tắt điều hành
 
-Nếu chỉ có thời gian kiểm tra 20 trong 100 ảnh do xe tự hành gửi về, **người đánh giá nên xem ảnh nào trước?** MarsTriage AI đề xuất một giao diện phân vùng địa hình, chỉ ra những vùng mô hình còn phân vân và ưu tiên các ảnh có khả năng chứa lỗi. Người đánh giá có thể đối chiếu với ảnh gốc và lưu phần chỉnh sửa mà vẫn giữ nguyên dự đoán ban đầu.
+Nếu chỉ đủ thời gian kiểm tra một trong năm ảnh do xe tự hành trên sao Hỏa gửi về, **người đánh giá nên mở ảnh nào trước?** MarsTriage AI dùng SegFormer-B0 để phân vùng địa hình và làm nổi bật những vùng mà mô hình chưa chắc chắn. Người đánh giá có thể đối chiếu dự đoán với ảnh gốc và lưu bản chỉnh sửa riêng mà không ghi đè mặt nạ ban đầu.
 
-Nhóm đã chạy mô hình trên CPU và thử quy trình hiệu chỉnh tại máy cá nhân. Trong 690 ảnh dùng để đánh giá ở giai đoạn phát triển, quy tắc sàng lọc chọn 145 ảnh, trong đó có 44,53% tổng số ảnh có tỷ lệ lỗi cao. Bước tiếp theo là đo số lỗi mà người đánh giá thực sự sửa được và chi phí cho mỗi tác vụ hoàn tất. **Nhóm vẫn tạm dừng chạy E1 trên AWS.** Kiến trúc dưới đây là phương án đề xuất, chưa phải biên bản nghiệm thu hệ thống.
+Trong thử nghiệm trên tập phát triển, quy tắc sàng lọc đã chọn **145 trong 690 ảnh (21,01%)**. Danh sách này chứa **44,53% tổng số ảnh có tỷ lệ lỗi từ 5% trở lên**. Nếu chọn ngẫu nhiên cùng số lượng ảnh, tỷ lệ thu được trung bình sẽ vào khoảng 21%. Nhóm vẫn cần đo xem người đánh giá thực sự sửa được bao nhiêu lỗi trong cùng một khoảng thời gian.
+
+**Tình trạng dự án.** Nhóm đã chạy mô hình trên CPU và thử quy trình đánh giá tại máy cá nhân. Đợt thử nghiệm AWS tại Sydney vẫn đang tạm dừng. Trước khi xác nhận hệ thống đã hoạt động từ đầu đến cuối trên AWS, nhóm cần thực hiện một lượt chạy mới đáp ứng các điều kiện ở mục 8.
 
 ### 2. Phát biểu vấn đề
 
@@ -26,13 +28,26 @@ Mô hình gán một lớp địa hình cho từng điểm ảnh. Chẳng hạn,
 
 #### Giải pháp
 
-Mô hình dự đoán bốn lớp trong bộ dữ liệu AI4MARS của NASA: đất, đá nền, cát và đá lớn. Giao diện hiển thị mặt nạ phân vùng, ảnh chồng lớp và bản đồ độ bất định. Người đánh giá có thể kiểm tra vùng được đánh dấu, sửa nhãn và xuất bản hiệu chỉnh. Mỗi bản hiệu chỉnh đều liên kết với ảnh đầu vào, dự đoán ban đầu và phiên bản mô hình.
+Mô hình dự đoán bốn lớp địa hình trong bộ dữ liệu AI4MARS của NASA: đất, đá nền, cát và đá lớn. Với mỗi ảnh, mô hình tạo một mặt nạ phân vùng và một bản đồ độ bất định. Hệ thống dùng một điểm số để xếp thứ tự ảnh trong danh sách, còn bản đồ giúp người đánh giá xác định vùng cần xem kỹ.
+
+**Ví dụ: đá nền hay đá lớn?** Người đánh giá thấy một vùng được gán nhãn đá lớn. Khi đối chiếu lớp phủ với ảnh gốc, họ nhận ra vùng đó thuộc một mảng đá nền. Họ sửa nhãn và xuất tệp hiệu chỉnh có liên kết với ảnh đầu vào, dự đoán ban đầu và phiên bản mô hình. Họ cũng có thể duyệt mặt nạ đúng hoặc từ chối kết quả cần xem xét thêm.
+
+Ảnh có điểm dưới ngưỡng vẫn có thể chứa lỗi. Nhóm sẽ kiểm tra ngẫu nhiên một số ảnh trong nhóm này. Nguyên mẫu phục vụ nghiên cứu địa hình, không dùng để điều khiển xe tự hành.
 
 **Câu hỏi nghiên cứu:** với cùng số ảnh cần kiểm tra, việc ưu tiên theo độ bất định giúp người đánh giá sửa thêm bao nhiêu lỗi so với chọn ảnh ngẫu nhiên?
 
 #### Lợi ích và tỷ suất hoàn vốn (ROI)
 
-Nhóm sẽ lập hai danh sách có cùng số ảnh từ tập dữ liệu dành riêng cho đánh giá. Người đánh giá ghi lại thời gian xử lý và số lỗi trước, sau khi sửa. Nhóm sẽ báo cáo số điểm ảnh sửa đúng trên mỗi giờ làm việc và chi phí AWS cho mỗi tác vụ hoàn tất. Để tính tỷ suất hoàn vốn, cần có số giờ thực tế tiết kiệm được, đơn giá nhân công và hóa đơn vận hành. Kết quả hiện có chỉ cho phép đánh giá cách ưu tiên ảnh.
+Nhóm sẽ lập hai danh sách có cùng số ảnh từ tập dữ liệu dành riêng cho đánh giá. Một danh sách ưu tiên ảnh có độ bất định cao, danh sách còn lại chọn ảnh ngẫu nhiên. Người đánh giá ghi lại thời gian làm việc. Nhóm đối chiếu từng mặt nạ với nhãn tham chiếu trước và sau khi chỉnh sửa.
+
+| Câu hỏi | Cách đo |
+| --- | --- |
+| Danh sách ưu tiên có giúp phát hiện thêm lỗi không? | So sánh tỷ lệ ảnh có nhiều lỗi được phát hiện khi kiểm tra cùng số ảnh. |
+| Người đánh giá có sửa được nhiều lỗi hơn không? | Lấy số điểm ảnh sửa đúng trừ số điểm ảnh bị sửa sai, rồi chia cho số giờ đánh giá. |
+| Những lỗi nào vẫn bị bỏ sót? | Đo tỷ lệ lỗi theo từng lớp địa hình trong mẫu ảnh không bị gắn cờ, đặc biệt là lớp đá lớn. |
+| Mỗi kết quả có chi phí bao nhiêu? | Chia tổng chi phí thử nghiệm, kể cả các lần chạy lỗi, cho số tác vụ đã xác minh đủ 13 tệp. |
+
+Thử nghiệm này giúp đánh giá hiệu quả của việc ưu tiên ảnh. Để tính tỷ suất hoàn vốn, nhóm còn cần đo thời gian tiết kiệm được, đơn giá nhân công và chi phí vận hành thực tế.
 
 ### 3. Kiến trúc giải pháp
 
@@ -97,9 +112,25 @@ Nhóm đề xuất triển khai tại khu vực Châu Á Thái Bình Dương (Sy
 4. **Kiểm tra tại máy cá nhân.** Chạy mô hình trên CPU, so sánh mặt nạ, ảnh chồng lớp và bản đồ độ bất định với kết quả tham chiếu. Lưu bản hiệu chỉnh và xác nhận dự đoán gốc không thay đổi.
 5. **Kiểm tra trên AWS sau khi được phê duyệt.** Ghi lại mã tác vụ, phiên bản ảnh, thông báo trong hàng đợi, ARN của tác vụ ECS và mã băm các tệp đầu ra cho cùng một ảnh. Gửi lại xác nhận tải lên và kiểm tra rằng không có tác vụ thứ hai khởi chạy. Khi thử nghiệm quá hạn, đối chiếu nhật ký giám sát với thời điểm ECS thực sự dừng tác vụ.
 
+#### Người đánh giá nhận được gì?
+
+Với mỗi ảnh đầu vào, tiến trình chạy E1 tạo **13 tệp kết quả**. Người đánh giá có thể xem lớp phủ và bản đồ độ bất định trước. Các tệp còn lại giúp nhóm đối chiếu dự đoán và kiểm tra các giá trị hiển thị trên giao diện.
+
+| Nhóm kết quả | Số tệp | Mục đích |
+| --- | ---: | --- |
+| Ảnh đã đổi kích thước, mặt nạ mã lớp, mặt nạ màu và ảnh chồng lớp | 4 | Đối chiếu nhãn dự đoán với ảnh mà mô hình đã xử lý. |
+| Mảng entropy gốc và ảnh xem trước | 2 | Xem các giá trị độ bất định dùng để ưu tiên ảnh. |
+| Độ tin cậy và entropy sau hiệu chỉnh, mỗi loại gồm một mảng và một ảnh xem trước | 4 | Xem độ tin cậy mà không thay đổi quy tắc sàng lọc. |
+| Mảng chỉ số địa hình cần chú ý và ảnh xem trước | 2 | Khảo sát ảnh hưởng của trọng số từng lớp. Chỉ số này không đánh giá mức độ an toàn. |
+| Siêu dữ liệu kết quả | 1 | Đối chiếu kết quả với mô hình và cấu hình xử lý. |
+
+Bản chỉnh sửa của người đánh giá nằm ngoài 13 tệp này. Nhóm lưu riêng nhãn tham chiếu, dự đoán và bản chỉnh sửa. Mỗi lần đánh giá cần ghi lại mã tác vụ, phiên bản ảnh, mã băm mô hình và quyết định để người khác có thể kiểm tra lại.
+
 #### Yêu cầu kỹ thuật
 
-**Cấu hình suy luận.** Ảnh container RC8 trong kho riêng chứa mô hình SegFormer-B0 E1 với đầu vào 256 × 256 điểm ảnh. Tác vụ ECS dự kiến chạy trên AWS Fargate với Linux ARM64, 2 vCPU và 4 GiB bộ nhớ. Trước khi thử nghiệm tại Sydney (`ap-southeast-2`), nhóm cần rà soát kế hoạch Terraform, ghi lại mã băm của ảnh container và kiểm tra kết nối đến ECR, SQS, S3, DynamoDB và CloudWatch Logs.
+**Cấu hình suy luận.** Nhóm đóng gói mô hình SegFormer-B0 E1 với đầu vào 256 × 256 điểm ảnh vào bản dựng container RC8 trong kho riêng. Tác vụ ECS dự kiến chạy trên AWS Fargate với Linux ARM64, 2 vCPU và 4 GiB bộ nhớ. Trước khi thử nghiệm tại Sydney (`ap-southeast-2`), nhóm cần rà soát kế hoạch Terraform, ghi lại mã băm của ảnh container và kiểm tra kết nối đến ECR, SQS, S3, DynamoDB và CloudWatch Logs.
+
+**Kiểm tra trước khi phát hành.** Nhóm chạy kiểm thử đơn vị và so sánh kết quả trong container với kết quả tham chiếu tại máy cá nhân trước khi duyệt bản dựng. Ghi lại mã commit Git cùng mã băm trên ECR. Giữ mã băm và định nghĩa tác vụ của phiên bản trước để có thể khôi phục nếu kết quả khác nhau. Bản dựng thành công không tự động cho phép chạy trên AWS.
 
 **Phạm vi bằng chứng:** giao diện trong tài liệu hiển thị kết quả đã lưu từ Sydney. Ảnh chụp cấu hình AWS cho thấy một hàm Lambda có giới hạn chạy đồng thời bằng 0. Các ảnh này chưa chứng minh E1 vừa chạy thành công trên AWS. [Ghi chú về điều kiện triển khai](https://github.com/LUONGDUCTHINH/marstriage-ai/blob/138f6c4eb5f924b21b18bf706b643e0023e37bc3/README.md#deployment-readiness) nêu các kiểm tra còn lại về quyền dùng khóa mã hóa, thao tác ghi bị trễ và khả năng khôi phục.
 
@@ -111,7 +142,7 @@ Mỗi mốc trong kế hoạch ban đầu có một đầu ra cụ thể. Các n
 | --- | --- | --- |
 | 06–12/11 | Dữ liệu và thiết kế | Cách chia dữ liệu, phạm vi và sơ đồ kiến trúc |
 | 13–22/11 | Mô hình và quy tắc sàng lọc | Kết quả xác thực và ngưỡng đã chốt |
-| 23/11–02/12 | Tích hợp AWS | Dấu vết của một tác vụ từ lúc tải ảnh đến khi lưu kết quả |
+| 23/11–02/12 | Tích hợp AWS | Sau khi được duyệt, đối chiếu mã tác vụ với phiên bản tệp S3, ARN của tác vụ ECS và 13 tệp đầu ra. Nếu chưa được duyệt, liệt kê các bước còn chờ kiểm tra. |
 | 03–09/12 | Giao diện và kiểm thử | Bản hiệu chỉnh đã xuất, kết quả thử lại và thời gian xử lý |
 | 10–15/12 | Trình diễn và bàn giao | Bản chạy thử có thể tái hiện, bảng chi phí và biên bản dọn dẹp |
 
@@ -119,9 +150,11 @@ Nhóm học máy phụ trách mô hình và đánh giá. Người triển khai A
 
 ### 6. Ước tính ngân sách
 
-**Hạn mức thử nghiệm.** Nhóm dự kiến chạy mỗi lần một tác vụ, dành 12 phút cho mỗi tác vụ và giới hạn 10 lượt mỗi ngày (UTC+7). Nếu dùng hết hạn mức trong 30 ngày, nhóm sẽ xử lý 300 ảnh. Nếu mỗi ảnh dùng một tác vụ chạy đủ 12 phút, tổng thời gian là 60 giờ tác vụ, chưa tính các lần thử lại. Bảng bên dưới mô phỏng riêng kịch bản có khối lượng lớn hơn.
+**Hạn mức thử nghiệm.** Nhóm dự kiến chỉ chạy một tác vụ tại một thời điểm, dành 12 phút cho mỗi tác vụ và giới hạn 10 lượt mỗi ngày (UTC+7). Trong 30 ngày, nhóm có thể xử lý 300 ảnh. Nếu mỗi tác vụ chạy đủ 12 phút, tổng thời gian là 60 giờ tác vụ, chưa tính các lần thử lại.
 
-[Mô phỏng chi phí của dự án](https://github.com/LUONGDUCTHINH/marstriage-ai/blob/138f6c4eb5f924b21b18bf706b643e0023e37bc3/README.md#local-performance-and-cost) giả định **1.000 tác vụ mỗi ngày trong 30 ngày**, lưu dữ liệu trong 30 ngày và chạy một tác vụ Fargate cho mỗi ảnh với 2 vCPU và 4 GiB bộ nhớ. Mô phỏng dùng đơn giá minh họa cho khu vực Sydney. Thời gian khởi động, xử lý và kết thúc tác vụ ảnh hưởng trực tiếp đến chi phí.
+**Thời gian chạy thử.** Với cùng 300 ảnh và một tác vụ cho mỗi ảnh, tổng thời gian là 5 giờ nếu mỗi tác vụ chạy 60 giây, 10 giờ nếu chạy 120 giây và 25 giờ nếu chạy 300 giây. Nhóm đo từ lúc khởi chạy đến khi tác vụ dừng hẳn, kể cả lúc khởi động. Đây là số giờ sử dụng ước tính, chưa phải chi phí trên hóa đơn.
+
+**Kịch bản mở rộng.** [Mô phỏng chi phí của dự án](https://github.com/LUONGDUCTHINH/marstriage-ai/blob/138f6c4eb5f924b21b18bf706b643e0023e37bc3/README.md#local-performance-and-cost) giả định **1.000 tác vụ mỗi ngày trong 30 ngày**, lưu dữ liệu trong 30 ngày và chạy một tác vụ Fargate cho mỗi ảnh với 2 vCPU và 4 GiB bộ nhớ. Mô phỏng dùng đơn giá minh họa cho khu vực Sydney. Thời gian khởi động, xử lý và kết thúc tác vụ ảnh hưởng trực tiếp đến chi phí.
 
 | Thời gian tồn tại của tác vụ | Tổng số giờ tác vụ mỗi tháng | Chi phí ước tính một phần (USD/tháng) |
 | --- | --- | --- |
@@ -138,7 +171,9 @@ Trước khi chạy thử, nhóm cần kiểm tra đơn giá trên [AWS Pricing 
 | Rủi ro | Cách phát hiện và xử lý |
 | --- | --- |
 | Mô hình dự đoán sai với độ tin cậy cao | Kiểm tra ngẫu nhiên các ảnh không bị gắn cờ và thống kê lỗi theo từng lớp địa hình. |
-| Kết quả bị trùng hoặc thiếu | Gửi lại thông báo SQS và ngắt tiến trình thử nghiệm. Đối chiếu để mỗi phiên bản ảnh chỉ có một bộ kết quả hoàn chỉnh. |
+| Danh sách ưu tiên vượt quá thời gian có thể dành cho việc kiểm tra | Ghi số ảnh bị gắn cờ và số phút kiểm tra mỗi ảnh. Nếu nhóm không đủ thời gian, so sánh các ngưỡng khác trên tập xác thực trước đợt đánh giá tiếp theo. |
+| Bản chỉnh sửa ghi đè dự đoán gốc | Xuất tệp hiệu chỉnh, sau đó đối chiếu mã băm của dự đoán gốc với giá trị đã lưu. Giữ cả hai phiên bản và lịch sử đánh giá. |
+| Kết quả bị trùng hoặc thiếu | Gửi lại thông báo SQS và ngắt tiến trình thử nghiệm. Xác nhận mỗi phiên bản ảnh chỉ có một bộ kết quả hoàn chỉnh và giao diện không hiển thị kết quả dở dang. |
 | Tác vụ chạy quá hạn | Dùng tiến trình thử nghiệm chạy chậm. Đối chiếu tín hiệu giám sát, lúc gửi yêu cầu StopTask và thời điểm dừng thực tế. Kiểm tra rằng hàm điều phối không khởi chạy tác vụ mới khi tín hiệu đã quá cũ. |
 | Người khác xem được kết quả | Thử bằng tài khoản thứ hai. Từ chối yêu cầu trái phép trước khi cấp liên kết. |
 | Kết quả trên AWS khác kết quả tại máy cá nhân | So sánh cùng ảnh đầu vào, mã băm mô hình và các tệp đầu ra. Làm rõ sai khác trước khi nghiệm thu. |
@@ -152,9 +187,21 @@ Nếu chưa được duyệt chạy trên AWS, nhóm có thể trình diễn t�
 
 **Mốc so sánh mô hình.** E1 đạt mIoU 83,11% trên tập xác thực, nhỉnh hơn E0 ở mức 83,04%. Trên tập kiểm thử chính (`test_min3`), E1 đạt 76,97%, còn DeepLabV3+ đạt 83,35%. Riêng lớp đá lớn, IoU của E1 là 22,88%. Nhóm giữ E1 cho thí nghiệm sàng lọc theo quy tắc chọn mô hình trên tập xác thực và báo cáo cả kết quả tốt hơn của DeepLabV3+ trên tập kiểm thử.
 
-**Khối lượng đánh giá.** Quy tắc sàng lọc chọn 145 trong 690 ảnh (21,01%). Nhóm ảnh này chứa 44,53% số ảnh có từ 5% điểm ảnh hợp lệ bị dự đoán sai và 80,92% tổng số điểm ảnh bị gán nhầm thành đá lớn. Hơn một nửa số ảnh có tỷ lệ lỗi cao vẫn nằm ngoài danh sách. Các tỷ lệ này cho biết người đánh giá có thể nhìn thấy những lỗi nào, chưa cho biết họ đã sửa được bao nhiêu lỗi.
+**Kết quả sàng lọc.** Nhóm xếp một ảnh vào nhóm có tỷ lệ lỗi cao nếu mô hình dự đoán sai ít nhất 5% số điểm ảnh có nhãn. Bảng dưới đây cho biết các lỗi xuất hiện trong danh sách ưu tiên trước khi người đánh giá sửa mặt nạ.
+
+| Chỉ số | Kết quả trên tập phát triển |
+| --- | ---: |
+| Số ảnh được chọn | 145 trên 690 (21,01%) |
+| Tỷ lệ ảnh có nhiều lỗi được chọn trên tổng số ảnh có nhiều lỗi | 44,53% |
+| Tỷ lệ kỳ vọng khi chọn ngẫu nhiên 145 ảnh | 21,01% |
+| Tỷ lệ ảnh có nhiều lỗi nằm ngoài danh sách | 55,47% |
+| Trong tất cả điểm ảnh bị gán nhầm thành đá lớn, tỷ lệ nằm trong danh sách ưu tiên | 80,92% |
+
+Khi kiểm tra cùng số ảnh, quy tắc này giúp người đánh giá tiếp cận **gấp khoảng 2,12 lần số ảnh có nhiều lỗi** so với mức trung bình khi chọn ngẫu nhiên. Tuy vậy, hơn một nửa số ảnh có nhiều lỗi vẫn nằm ngoài danh sách. Vì thế, nhóm sẽ kiểm tra thêm một mẫu ảnh không bị gắn cờ và đo riêng số lỗi thực sự được sửa.
 
 **Điều kiện nghiệm thu trên AWS.** Đối chiếu phiên bản ảnh với bản ghi tác vụ và nhật ký xử lý. Xác nhận chủ sở hữu có thể tải và kiểm tra đủ 13 tệp, xem lớp phủ ngay trong thẻ hiện tại, còn tài khoản khác không thể tải kết quả. Kiểm thử riêng việc lưu bản hiệu chỉnh. Ghi lại lỗi, thời gian chạy, chi phí và tài nguyên còn lại.
+
+**Bàn giao.** Nhóm cung cấp ảnh mẫu, dự đoán có mã phiên bản, bản chỉnh sửa riêng và hướng dẫn chạy lại bản trình diễn tại máy cá nhân. Nếu được phép chạy trên AWS, nhóm đính kèm lịch sử tác vụ, nhật ký CloudWatch, thời gian chạy và biên bản dọn dẹp tài nguyên. Nếu chưa thể chạy thử, nhóm ghi rõ những mục còn thiếu.
 
 #### Giá trị dài hạn
 

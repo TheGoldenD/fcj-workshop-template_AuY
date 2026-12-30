@@ -14,9 +14,11 @@ pre: " <b> 2. </b> "
 
 ### 1. Executive Summary
 
-A reviewer with time for only 20 of every 100 rover images needs to know **which images to inspect first**. MarsTriage AI proposes a dashboard that classifies terrain, highlights uncertain areas and puts likely errors near the front of the review queue. Reviewers can compare the prediction with the original image and save a correction without overwriting the model’s output.
+If a reviewer can inspect only one in five Mars rover images, **which images should they open first?** MarsTriage AI uses SegFormer-B0 to label terrain and highlight areas where the model is uncertain. The dashboard lets the reviewer compare the original image with the prediction and save a correction without changing the original mask.
 
-The team has demonstrated CPU inference and review locally. On 690 development images, the review rule selected 145 and captured 44.53% of the high-error images. The next step is to measure what reviewers actually correct and what each completed job costs. **The E1 cloud runtime remains on hold.** The AWS design below is a proposal, not a record of an accepted deployment.
+In a development experiment, the rule flagged **145 of 690 images (21.01%)**. The flagged set contained **44.53% of all images with an error rate of at least 5%**. A random sample of the same size would include about 21% of those high-error images on average. The team still needs to measure how many errors reviewers actually correct in the same amount of time.
+
+**Project status.** The team has demonstrated CPU inference and human review locally. The proposed AWS trial in Sydney remains on hold. A fresh cloud run must pass the checks in Section 8 before the team can report an end-to-end deployment.
 
 ### 2. Problem Statement
 
@@ -26,13 +28,26 @@ A segmentation mask assigns a class to every pixel. In a rover image, a patch of
 
 #### The Solution
 
-The model predicts four classes from NASA’s AI4MARS dataset: soil, bedrock, sand and big rock. The dashboard shows the mask beside an overlay and an uncertainty map. A reviewer can inspect a flagged region, change its label and export the correction. Each correction keeps a reference to the source image, original prediction and model version.
+The model predicts four classes from NASA’s AI4MARS dataset: soil, bedrock, sand and big rock. It produces a terrain mask and a map of uncertainty for each image. The review queue ranks images by a single score, while the map shows the reviewer which areas to inspect.
+
+**Example: bedrock or big rock?** A reviewer notices a patch labeled as a big rock. They compare the overlay with the rover photo and see that the patch is part of a bedrock outcrop. They change its label and export a correction linked to the input image, original prediction and model version. They can also approve a correct mask or reject one that needs further work.
+
+An image below the threshold can still contain errors. The team will audit a random sample of those images. The prototype supports terrain research, not rover navigation.
 
 **Research question:** at the same review workload, how many more errors do reviewers correct when they use uncertainty scores instead of selecting images at random?
 
 #### Benefits and Return on Investment
 
-The team will compare two equal-sized review queues on held-out images. Reviewers will record time spent and errors before and after correction. The project will report corrected pixels per reviewer-hour and AWS cost per completed job. A financial return would require measured time savings, a labor rate and an operating bill. The current evidence supports a review-prioritization experiment, not a claim of savings.
+The team will compare two review queues on images set aside for evaluation. Both will contain the same number of images. One will prioritize uncertainty scores and the other will use random selection. Reviewers will record time spent, and the team will compare each mask with the reference labels before and after correction.
+
+| Question | What to measure |
+| --- | --- |
+| Does the queue surface more errors? | Percentage of all high-error images found when reviewers open the same number of images. |
+| Do reviewers fix more errors? | Net reduction in mislabeled pixels per reviewer-hour, counting any new mistakes. |
+| Which errors remain? | Error rates by terrain class in the unflagged sample, especially for big rocks. |
+| What does each result cost? | Total trial charges, including failed attempts, divided by jobs with all 13 files verified. |
+
+The experiment can show whether prioritization helps reviewers. A financial return would also require measured time savings, a labor rate and actual operating costs.
 
 ### 3. Solution Architecture
 
@@ -97,9 +112,25 @@ The design targets Asia Pacific (Sydney), ap-southeast-2. Follow arrows 1–9 fo
 4. **Verify locally.** Run the CPU model and compare the mask, overlay and uncertainty files with the saved reference. Save a correction and confirm that the original prediction remains unchanged.
 5. **Verify on AWS after approval.** Record the job ID, input version, queue message, ECS task ARN and output checksums for one image. Repeat the upload confirmation and check that no second task starts. In a separate timeout test, compare the observer log with the actual ECS stop time.
 
+#### What the reviewer receives
+
+The E1 worker produces **13 files for one input image**. A reviewer can start with the overlay and uncertainty preview. The remaining files let the team check the prediction and inspect the values behind the display.
+
+| Output group | Files | Purpose |
+| --- | ---: | --- |
+| Resized input, class mask, color mask and overlay | 4 | Compare the model’s labels with the image it processed. |
+| Raw entropy array and preview | 2 | Inspect the uncertainty values used for prioritization. |
+| Calibrated confidence and entropy, each as an array and a preview | 4 | Inspect confidence without changing the review rule. |
+| Terrain concern array and preview | 2 | Explore how class weights affect the display. This is not a safety assessment. |
+| Result metadata | 1 | Link the result to the model and processing settings. |
+
+A reviewer’s correction is separate from these 13 files. Keep the source label, prediction and correction distinct. Record the job ID, input version, model digest and decision so another reviewer can reconstruct the change.
+
 #### Technical Requirements
 
 **Worker configuration.** The private RC8 image packages SegFormer-B0 E1 for 256 × 256 inputs. The proposed ECS task runs Linux ARM64 on AWS Fargate with 2 vCPUs and 4 GiB of memory. Before a trial in Sydney (`ap-southeast-2`), review the Terraform plan, record the image digest and test access to ECR, SQS, S3, DynamoDB and CloudWatch Logs.
+
+**Release checks.** Run the unit tests and compare the container’s outputs with the local reference before approving the image. Record the Git commit and ECR digest together. Keep the previous image digest and task definition so the team can roll back if the results differ. A successful build alone does not authorize a cloud run.
 
 **Evidence boundary:** the supplied dashboard shows a saved Sydney result. The AWS captures show configuration, including a Lambda concurrency setting of zero. Neither demonstrates a fresh E1 run. The [deployment readiness notes](https://github.com/LUONGDUCTHINH/marstriage-ai/blob/138f6c4eb5f924b21b18bf706b643e0023e37bc3/README.md#deployment-readiness) identify outstanding checks for encryption permissions, delayed writes and recovery.
 
@@ -111,7 +142,7 @@ The original schedule assigns an evidence requirement to each milestone. These d
 | --- | --- | --- |
 | 6–12 Nov | Data and design | Dataset split, scope and architecture |
 | 13–22 Nov | Model and review policy | Validation comparison and frozen threshold |
-| 23 Nov–2 Dec | AWS integration | Job trace from upload to stored outputs |
+| 23 Nov–2 Dec | AWS integration | After approval, match one job ID to its S3 version, ECS task ARN and 13 outputs. Otherwise, list the pending checks. |
 | 3–9 Dec | Dashboard and testing | Review export, retry tests and timing records |
 | 10–15 Dec | Demo and handover | Reproducible demo, cost review and cleanup record |
 
@@ -119,9 +150,11 @@ The ML team owns the model and evaluation. The AWS deployer owns the runtime con
 
 ### 6. Budget Estimation
 
-**Trial limits.** The proposed trial allows one task at a time, 12 minutes per task and 10 jobs per day (UTC+7). At that daily quota, 30 days would cover 300 jobs. If each used one task for the full 12 minutes, the total would be 60 task-hours before retries. The table models a separate, higher-volume scenario.
+**Proposed trial.** At most one task runs at a time. The team budgets 12 minutes per task and 10 jobs per day (UTC+7). That allows 300 jobs in 30 days. If every task used all 12 minutes, the trial would consume 60 task-hours before retries.
 
-The project’s [cost simulation](https://github.com/LUONGDUCTHINH/marstriage-ai/blob/138f6c4eb5f924b21b18bf706b643e0023e37bc3/README.md#local-performance-and-cost) assumes **1,000 jobs a day for 30 days**, 30 days of retention and one Fargate task per job with 2 vCPUs and 4 GiB of memory. It models Sydney using illustrative rates. The table shows how much the estimate changes when a task takes longer to start, run and stop.
+**Trial workload.** For the same 300 images, one task per image would take 5 task-hours at 60 seconds per task, 10 at 120 seconds or 25 at 300 seconds. Measure from launch to termination, including startup. These are usage estimates, not a bill.
+
+**Larger workload.** The project’s [cost simulation](https://github.com/LUONGDUCTHINH/marstriage-ai/blob/138f6c4eb5f924b21b18bf706b643e0023e37bc3/README.md#local-performance-and-cost) assumes **1,000 jobs a day for 30 days**, 30 days of retention and one Fargate task per job with 2 vCPUs and 4 GiB of memory. It models Sydney using illustrative rates. The table shows how much the estimate changes when a task takes longer to start, run and stop.
 
 | Task lifetime | Task-hours per month | Modeled monthly subtotal (USD) |
 | --- | --- | --- |
@@ -138,7 +171,9 @@ Before a cloud trial, confirm regional rates in the [AWS Pricing Calculator](htt
 | Risk | How the team will detect and address it |
 | --- | --- |
 | Confident errors escape review | Audit a random sample of unflagged images and report errors by terrain class. |
-| Duplicate or missing outputs | Replay an SQS message and interrupt a test worker. Check for one complete result set per input version. |
+| Review queue takes too much time | Track the number of flagged images and the minutes spent per image. If the queue exceeds the review budget, compare alternative thresholds on validation data before the next evaluation. |
+| A correction overwrites the original | Export a correction, then compare the original prediction’s checksum with its saved value. Retain both versions and the review history. |
+| Duplicate or missing outputs | Replay an SQS message and interrupt a test worker. Confirm that each upload version has one complete result set and that the dashboard never displays partial results. |
 | Task runs past its time limit | Test with a slow worker. Compare the observer heartbeat, the StopTask request and the actual stop time. Check that a stale heartbeat blocks the next launch. |
 | Results exposed to the wrong user | Test access from a second account. Reject unauthorized requests before issuing links. |
 | Cloud results differ from the local baseline | Compare the same input, model digest and output files. Investigate differences before accepting the run. |
@@ -150,11 +185,23 @@ If runtime approval remains on hold, the team can demonstrate the local workflow
 
 #### Technical Improvements
 
-**Model baseline.** E1 scored 83.11% validation mIoU, just above E0 at 83.04%. On the primary test split (`test_min3`), E1 achieved 76.97%, compared with 83.35% for DeepLabV3+. E1’s big-rock IoU was 22.88%. The proposal retains E1 for the review experiment because it won the validation comparison, while reporting the stronger test baseline.
+**Model selection.** E1 scored 83.11% validation mIoU, just above E0 at 83.04%. On the primary test split (`test_min3`), E1 achieved 76.97%, compared with 83.35% for DeepLabV3+. E1’s big-rock IoU was 22.88%. The proposal retains E1 for the review experiment because it won the validation comparison, while reporting the stronger test baseline.
 
-**Review workload.** The development experiment flagged 145 of 690 images (21.01%). The queue captured 44.53% of images with at least 5% incorrect labeled pixels and 80.92% of pixels wrongly classified as big rock. More than half of the high-error images remained outside the queue. These measurements show which errors reviewers would see, not how many they corrected.
+**Review results.** The team counted an image as high-error if the model assigned the wrong class to at least 5% of its labeled pixels. The figures below describe which errors were present in the review queue, before any human corrections.
+
+| Measure | Development result |
+| --- | ---: |
+| Images selected | 145 of 690 (21.01%) |
+| Percentage of all high-error images captured by the queue | 44.53% |
+| Expected share captured by selecting 145 images at random | 21.01% |
+| Share of high-error images outside the selected set | 55.47% |
+| Percentage of all big-rock false positives captured by the queue (pixels) | 80.92% |
+
+At the same number of images, the rule surfaced **about 2.12 times as many high-error images** as random selection would on average. It still missed more than half of them. That is why the team will audit unflagged images and measure actual corrections separately.
 
 **Cloud acceptance.** Match the uploaded version to the job record and worker logs. Verify that the owner can retrieve all 13 files and see the overlay in the same tab, and that another account cannot download them. Test saving a correction separately from inference. Record failures, elapsed time, costs and remaining resources.
+
+**Handover.** Provide a sample input, the versioned prediction, a separate correction and the steps to reproduce the local demo. For an approved AWS run, attach the job trace, CloudWatch logs, elapsed time and cleanup record. If the trial stays on hold, list those items as pending.
 
 #### Long-term Value
 
