@@ -13,9 +13,9 @@ The dashboard, worker and dispatcher report different milestones. CloudWatch log
 
 The API, dispatcher and worker share the job ID. The dispatcher also records the ECS task ID, which links startup events to the job even before the worker receives its SQS message. The timeline below uses UTC.
 
-![Figure 5.6.1. The arrows show how records relate during diagnosis, rather than the order of AWS service calls.](../../images/5-Workshop/guides/trace-results-en.svg)
+![The job ID and task ARN connect the logs and result records.](../../images/5-Workshop/guides/trace-results-en.webp)
 
-*Figure 5.6.1. The arrows show how records relate during diagnosis, rather than the order of AWS service calls.*
+*Figure 5.6.1. The job ID and task ARN link the API request to the worker log, the DynamoDB record and the S3 manifest. The arrows show how the records match, not the order of service calls.*
 
 ![The worker and observer logs have a seven-day retention period. The API and dispatcher logs remain available for fourteen days.](../../images/5-Workshop/console/log-groups.jpg)
 
@@ -29,7 +29,7 @@ The API, dispatcher and worker share the job ID. The dispatcher also records the
 
 *The worker logged a successful job and a batch of one message. The archive provides separate evidence of delivery.*
 
-The first Logs Insights query lists the events for a single job in chronological order. Startup errors before the worker reads the queue may appear only in the task stream.
+The first Logs Insights query groups the events for a single job in chronological order. Startup errors before the worker reads the queue may appear only in the task stream.
 
 ```text
 fields @timestamp, @logStream, @message

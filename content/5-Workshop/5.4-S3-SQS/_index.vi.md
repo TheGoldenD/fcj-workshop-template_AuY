@@ -41,9 +41,9 @@ aws s3api head-object --bucket "$BUCKET" --key "$INPUT_KEY" --version-id "$VERSI
 
 Sau khi hàm giám sát xác nhận lượt xử lý, dispatcher chuyển trạng thái từ `ARMED` sang `SPENT`. Dispatcher gửi mã công việc vào hàng đợi Standard rồi gọi ECS bằng một yêu cầu riêng. Hàng đợi giữ tin nhắn trong lúc chương trình xử lý khởi động.
 
-![Hình 5.4.1. Dispatcher gửi mã vào hàng đợi và khởi chạy tác vụ. Chương trình xử lý nhận mã từ SQS.](../../../images/5-Workshop/guides/queue-delivery-vi.svg)
+![Dispatcher khởi chạy Fargate độc lập với quá trình chuyển tin nhắn của SQS.](../../../images/5-Workshop/guides/queue-delivery-vi.svg)
 
-*Hình 5.4.1. Dispatcher gửi mã vào hàng đợi và khởi chạy tác vụ. Chương trình xử lý nhận mã từ SQS.*
+*Hình 5.4.1. Dispatcher gửi mã công việc vào Amazon SQS và khởi chạy riêng một tác vụ Fargate. Worker nhận tin nhắn từ SQS. Tin nhắn vượt quá số lần nhận cho phép sẽ chuyển sang hàng đợi lỗi.*
 
 Tin nhắn chỉ chứa phiên bản cấu trúc dữ liệu và mã công việc, không chứa ảnh hay URL ký sẵn:
 

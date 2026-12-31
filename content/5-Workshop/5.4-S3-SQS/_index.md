@@ -23,9 +23,9 @@ The browser uploads directly to a private, versioned bucket using a presigned UR
 
 The Review API compares object metadata with the job record. The worker reads the accepted version of `inputs/jobs/<job_id>/image.jpg`. The E1.72 screenshots below show the input and the corresponding result objects under `predictions/`.
 
-![The input has its own S3 version ID (E1.72).](../../images/5-Workshop/console/s3-input.jpg)
+![The input object has its own S3 version ID.](../../images/5-Workshop/console/s3-input.jpg)
 
-*The input has its own S3 version ID (E1.72).*
+*The input object has its own S3 version ID.*
 
 ![The output prefix contains 13 result files and a separate completion manifest, `completed.json`.](../../images/5-Workshop/console/s3-results.jpg)
 
@@ -41,9 +41,9 @@ aws s3api head-object --bucket "$BUCKET" --key "$INPUT_KEY" --version-id "$VERSI
 
 The dispatcher changes the reservation from `ARMED` to `SPENT` after the observer confirms it. It then sends the ID to the Standard queue and calls ECS separately. The queue holds the message while the worker starts.
 
-![Figure 5.4.1. The dispatcher queues the ID and starts the worker. The worker receives the ID from SQS.](../../images/5-Workshop/guides/queue-delivery-en.svg)
+![The dispatcher starts Fargate independently of SQS message delivery.](../../images/5-Workshop/guides/queue-delivery-en.webp)
 
-*Figure 5.4.1. The dispatcher queues the ID and starts the worker. The worker receives the ID from SQS.*
+*Figure 5.4.1. The dispatcher sends the job ID to Amazon SQS and starts a separate Fargate task. The worker polls SQS. Repeated delivery failures move the message to the dead-letter queue.*
 
 The message contains a schema version and the job ID, with no photograph or presigned URL:
 

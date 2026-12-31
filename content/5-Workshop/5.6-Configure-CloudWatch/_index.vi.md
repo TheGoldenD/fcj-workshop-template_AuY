@@ -13,9 +13,9 @@ Giao diện, chương trình xử lý và dispatcher ghi nhận các mốc khác
 
 API, dispatcher và chương trình xử lý dùng chung mã công việc. Dispatcher còn ghi mã tác vụ ECS. Mã này giúp liên kết các sự kiện khởi động với công việc ngay cả trước khi chương trình nhận tin nhắn từ SQS. Các mốc dưới đây dùng giờ UTC.
 
-![Hình 5.6.1. Mũi tên thể hiện cách đối chiếu các bản ghi khi phân tích lỗi, không phải thứ tự gọi dịch vụ AWS.](../../../images/5-Workshop/guides/trace-results-vi.svg)
+![Mã công việc và ARN tác vụ liên kết nhật ký với các bản ghi kết quả.](../../../images/5-Workshop/guides/trace-results-vi.svg)
 
-*Hình 5.6.1. Mũi tên thể hiện cách đối chiếu các bản ghi khi phân tích lỗi, không phải thứ tự gọi dịch vụ AWS.*
+*Hình 5.6.1. Mã công việc và ARN của tác vụ liên kết yêu cầu API với nhật ký của worker, bản ghi DynamoDB và bản kê kết quả trên S3. Mũi tên thể hiện cách đối chiếu các bản ghi, không phải thứ tự gọi dịch vụ.*
 
 ![Nhật ký của chương trình xử lý và hàm giám sát được lưu bảy ngày. Nhật ký API và dispatcher được lưu mười bốn ngày.](../../../images/5-Workshop/console/log-groups.jpg)
 
