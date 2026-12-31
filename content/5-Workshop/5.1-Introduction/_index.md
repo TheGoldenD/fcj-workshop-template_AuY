@@ -31,9 +31,9 @@ The E1.73 environment ran in **Asia Pacific (Sydney)** (`ap-southeast-2`). Proje
 
 The browser sends requests to the API but transfers the image and results directly through Amazon S3. The blue arrows show these file transfers. The dashed lines show how the observer continues to monitor the task even after the browser closes.
 
-![Nine steps from Cognito sign-in to ECS inference and S3 results](../../images/5-Workshop/guides/end-to-end-workflow.png)
+![AWS workflow from browser sign-in through image review](../../images/5-Workshop/guides/end-to-end-workflow.png)
 
-*The browser transfers files directly to and from S3. The API handles job status and access to results.*
+*Figure 5.1.1. The browser transfers files directly to and from S3. The API handles job status and access to results.*
 
 1. **Amazon Cognito** authenticates the user through OAuth 2.0 with PKCE. The browser receives a token for API calls.
 2. **API Gateway** validates the JWT. The Lambda-backed Review API checks access, creates a job record in DynamoDB and returns a temporary upload URL.
@@ -51,9 +51,9 @@ The dashboard polls the API for status. A job can already be `SUCCEEDED` while i
 
 The team used a SegFormer-B0 model trained on labeled AI4MARS images. It assigns a class to each pixel on a 256 × 256 grid. The color overlay makes small errors visible, especially along the edges of rocks.
 
-![The overlay shows where the predicted classes meet in the original scene.](../../images/5-Workshop/demo/aws-mask.jpg)
+![Original terrain beside the colored segmentation mask](../../images/5-Workshop/demo/aws-mask.jpg)
 
-*The overlay shows where the predicted classes meet in the original scene.*
+*Figure 5.1.2. The split view places the original terrain beside the model’s segmentation mask.*
 
 | Layer | Meaning |
 |---|---|

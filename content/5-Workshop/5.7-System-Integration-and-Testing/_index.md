@@ -13,15 +13,15 @@ The archived E1.73 job in Sydney produced a ZIP containing all 13 expected files
 
 The Local client accepts JPEG and PNG images up to 10 MiB, with neither dimension exceeding 4,096 pixels. The example shows the center crop before CPU inference. An equal file name would not establish that the AWS worker processed an identical crop.
 
-![Figure 5.7.1. The Local dashboard accepts an image from the workstation.](../../images/5-Workshop/demo/frame-9.jpg)
+![Local mode before image selection](../../images/5-Workshop/demo/frame-9.jpg)
 
 *Figure 5.7.1. The Local dashboard accepts an image from the workstation.*
 
-![Figure 5.7.2. The preview identifies the input as Mars.jpg, 1024 × 1024 pixels.](../../images/5-Workshop/demo/frame-6.jpg)
+![Square preview of Mars.jpg in Local mode](../../images/5-Workshop/demo/frame-6.jpg)
 
 *Figure 5.7.2. The preview identifies the input as Mars.jpg, 1024 × 1024 pixels.*
 
-![The button displays “Đang phân tích” (Analyzing) while SegFormer-B0 runs on the CPU.](../../images/5-Workshop/demo/frame-7.jpg)
+![Local analysis with the progress indicator active](../../images/5-Workshop/demo/frame-7.jpg)
 
 *Figure 5.7.3. The button displays “Đang phân tích” (Analyzing) while SegFormer-B0 runs on the CPU.*
 
@@ -31,15 +31,15 @@ A matched comparison of Local (L1) and AWS (C1) depends on identical source byte
 
 The E1.73 record covers one accepted image. Cognito authenticated the reviewer, the browser uploaded the file to S3 and the API admitted the job. The shared quota counted that admission regardless of the eventual result.
 
-![Figure 5.7.4. The cloud dashboard uses Amazon Cognito for sign-in.](../../images/5-Workshop/demo/frame-5.jpg)
+![AWS On-demand dashboard before sign-in](../../images/5-Workshop/demo/frame-5.jpg)
 
 *Figure 5.7.4. The cloud dashboard uses Amazon Cognito for sign-in.*
 
-![Figure 5.7.5. The Cognito sign-in screen with account details hidden.](../../images/5-Workshop/demo/cognito.jpg)
+![Cognito login form with credentials obscured](../../images/5-Workshop/demo/cognito.jpg)
 
 *Figure 5.7.5. The Cognito sign-in screen with account details hidden.*
 
-![Figure 5.7.6. The dashboard tracks the submitted image by job ID, hidden here for privacy.](../../images/5-Workshop/demo/aws-job.jpg)
+![Image preview and masked job ID on the AWS dashboard](../../images/5-Workshop/demo/aws-job.jpg)
 
 *Figure 5.7.6. The dashboard tracks the submitted image by job ID, hidden here for privacy.*
 
@@ -58,15 +58,15 @@ A rock and its shadow illustrate the difference between class confidence and a c
 | `entropy.npy` and `calibrated_entropy.npy` | Uncertainty before and after temperature scaling. |
 | `terrain_concern.npy` | Terrain weights combined with calibrated uncertainty. This score does not certify a safe route. |
 
-![Figure 5.7.7. The AWS viewer reports 13 of 13 files and displays the segmentation overlay.](../../images/5-Workshop/demo/aws-mask.jpg)
+![AWS result viewer with 13 verified files](../../images/5-Workshop/demo/aws-mask.jpg)
 
 *Figure 5.7.7. The AWS viewer reports 13 of 13 files and displays the segmentation overlay.*
 
-![Figure 5.7.8. The divider separates the original image from the AWS terrain concern layer.](../../images/5-Workshop/demo/frame-3.jpg)
+![Comparison slider between the photograph and the terrain concern map](../../images/5-Workshop/demo/frame-3.jpg)
 
 *Figure 5.7.8. The divider separates the original image from the AWS terrain concern layer.*
 
-![Figure 5.7.9. Local mode includes the terrain concern layer and a separate review panel for corrections.](../../images/5-Workshop/demo/frame-8.jpg)
+![Local review panel beside the terrain concern map](../../images/5-Workshop/demo/frame-8.jpg)
 
 *Figure 5.7.9. Local mode includes the terrain concern layer and a separate review panel for corrections.*
 

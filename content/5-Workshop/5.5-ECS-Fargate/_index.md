@@ -19,9 +19,9 @@ REPO=marstriage-ai/dev/inference
 aws ecr describe-images --region ap-southeast-2 --repository-name "$REPO" --image-ids imageTag="$RELEASE_TAG" --query 'imageDetails[0].imageDigest'
 ```
 
-![The private ECR repository stores the worker image separately from the Lambda packages.](../../images/5-Workshop/console/ecr-images.jpg)
+![Container images stored in the private ECR repository](../../images/5-Workshop/console/ecr-images.jpg)
 
-*The private ECR repository stores the worker image separately from the Lambda packages.*
+*Figure 5.5.1. Amazon ECR lists the worker images and their digests in the private repository.*
 
 The RC8 build pins the Python 3.13 slim base image, verifies the hashes of the local ARM64 wheels and runs `pip check`. Reproduction depends on the cached base image, RC7 artifacts, private weights and validation fixtures. The build and validation commands below describe that process. The task definition identifies which image actually ran.
 
@@ -42,13 +42,13 @@ The dispatcher calls `RunTask` instead of maintaining an ECS service. The task d
 | RAM | 4096 MiB (4 GiB) |
 | Network | awsvpc |
 
-![The E1 task definition assigns 2 vCPUs and 4 GiB of memory to the Linux/ARM64 worker.](../../images/5-Workshop/console/ecs-definition.jpg)
+![Fargate worker task definition with CPU and memory settings](../../images/5-Workshop/console/ecs-definition.jpg)
 
-*The E1 task definition assigns 2 vCPUs and 4 GiB of memory to the Linux/ARM64 worker.*
+*Figure 5.5.2. The E1 task definition assigns 2 vCPUs and 4 GiB of memory to the Linux/ARM64 worker.*
 
-![The container image field identifies the release by digest rather than by tag alone.](../../images/5-Workshop/console/worker-image.jpg)
+![Worker image reference with a SHA-256 digest](../../images/5-Workshop/console/worker-image.jpg)
 
-*The container image field identifies the release by digest rather than by tag alone.*
+*Figure 5.5.3. The task definition identifies the worker image by its SHA-256 digest.*
 
 The worker uses `awsvpc` networking. Its subnet needs outbound access to ECR, S3, SQS, DynamoDB and CloudWatch Logs. Because the worker polls the queue, it has no need for an inbound web port. The execution role covers image retrieval and log initialization. The task role covers application requests.
 
@@ -64,9 +64,9 @@ The RC8 process configuration specifies `uid=10001`, `NoNewPrivs=1`, `caps=0`, `
 
 ## 5.5.3 Image processing and output generation {#part-5-5-3}
 
-![Figure 5.5.1. The worker converts the selected S3 version into a class mask and review layers.](../../images/5-Workshop/guides/inference-en.svg)
+![Model inputs, class scores, segmentation and uncertainty maps](../../images/5-Workshop/guides/inference-en.svg)
 
-*Figure 5.5.1. The worker converts the selected S3 version into a class mask and review layers.*
+*Figure 5.5.4. The worker converts the selected S3 version into a class mask and review layers.*
 
 A conditional write in DynamoDB gives the worker the right to process the job. The worker reads the pinned S3 version, converts it to RGB and resizes it without stretching the scene. Padding fills the rest of the 256 × 256 frame. This happens after the browser crop, so the original photo and the output grid can have different coordinates.
 
@@ -74,9 +74,9 @@ The mask shows the most likely terrain class. Entropy describes how the probabil
 
 ## 5.5.4 Task lifecycle and recovery {#part-5-5-4}
 
-![Figure 5.5.2. The result becomes available before ECS confirms shutdown and the dispatcher releases the slot.](../../images/5-Workshop/guides/task-lifecycle-en.svg)
+![Task monitoring and release of the shared slot](../../images/5-Workshop/guides/task-lifecycle-en.svg)
 
-*Figure 5.5.2. The result becomes available before ECS confirms shutdown and the dispatcher releases the slot.*
+*Figure 5.5.5. The result becomes available before ECS confirms shutdown and the dispatcher releases the slot.*
 
 The dispatcher waits for the observer’s heartbeat while the reservation is `ARMED`. An unused reservation expires after 115 seconds. The conditional transition to `SPENT` prevents two dispatcher invocations from using the same reservation. The 12-minute budget starts before `RunTask`. At 630 seconds, the observer requests a stop if the task is still running. The request time and the actual exit time can differ.
 

@@ -25,23 +25,23 @@ Dự án chỉ chạy mô hình khi có ảnh cần xử lý. Việc lưu trữ,
 
 Ảnh chụp Cost Explorer bao quát giai đoạn từ 30/11 đến 30/12/2026. Chế độ xem gộp nhiều dịch vụ và áp dụng bốn bộ lọc. Để ước tính riêng cho dự án, hai báo cáo cần thống nhất kỳ tính phí, khu vực Sydney, thẻ dự án và cách tính các khoản tín dụng. Dịch vụ dùng chung hoặc chưa gắn thẻ vẫn cần được phân bổ riêng.
 
-![Chi phí hằng ngày của các dịch vụ trong phạm vi bộ lọc của tài khoản.](../../../images/5-Workshop/console/cost-daily.jpg)
+![Biểu đồ chi phí theo ngày trong AWS Cost Explorer](../../../images/5-Workshop/console/cost-daily.jpg)
 
-*Chi phí hằng ngày của các dịch vụ trong phạm vi bộ lọc của tài khoản.*
+*Hình 5.8.1. Cost Explorer hiển thị chi phí hằng ngày của các dịch vụ trong phạm vi bộ lọc đang áp dụng.*
 
 Cả hai ngân sách tháng đều hiển thị mức chi 2,77 USD trên hạn mức 100 USD và dự báo 2,90 USD. Vì phạm vi hai ngân sách có thể trùng nhau, cộng hai số tiền có thể khiến cùng một khoản chi bị tính hai lần. Riêng thông báo ngân sách không dừng tác vụ.
 
-![Ngân sách tháng thể hiện mức chi và dự báo của tài khoản, không phải chi phí xử lý một ảnh.](../../../images/5-Workshop/console/budget.jpg)
+![Chi phí tháng và dự báo trong AWS Budgets](../../../images/5-Workshop/console/budget.jpg)
 
-*Ngân sách tháng thể hiện mức chi và dự báo của tài khoản, không phải chi phí xử lý một ảnh.*
+*Hình 5.8.2. AWS Budgets hiển thị chi phí thực tế và dự báo theo tháng của tài khoản. Đây không phải chi phí của một lần phân tích ảnh.*
 
 ## 5.8.3 Trạng thái tài nguyên cuối phiên {#part-5-8-3}
 
 Lúc 20:41 ngày 30/12/2026 theo giờ Việt Nam, cụm ECS vẫn hoạt động nhưng không có tác vụ đang chạy hoặc chờ chạy. Ảnh chụp chỉ cho biết trạng thái cụm tại một thời điểm. Ảnh không cho biết ARN của tác vụ hay xác nhận lượt xử lý E1.73 đã chuyển sang `FINISHED`.
 
-![Cụm ECS vẫn hoạt động dù số tác vụ đang chạy và đang chờ đều bằng không.](../../../images/5-Workshop/console/ecs-check.jpg)
+![Tổng quan cụm ECS không có tác vụ đang chạy hoặc đang chờ](../../../images/5-Workshop/console/ecs-check.jpg)
 
-*Cụm ECS vẫn hoạt động dù số tác vụ đang chạy và đang chờ đều bằng không.*
+*Hình 5.8.3. Cụm ECS vẫn hoạt động dù số tác vụ đang chạy và đang chờ đều bằng không.*
 
 [Ảnh chụp SQS](../5.4-s3-sqs/#part-5-4-2) và bảng tổng quan ECS được ghi ở hai thời điểm khác nhau. Số liệu dưới đây thuộc **E1.72**. Chúng mô tả phiên trước chứ không phải số đo đồng thời của công việc E1.73.
 

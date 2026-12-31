@@ -14,9 +14,9 @@ In MarsTriage AI, uploading a photograph and accepting it for inference are sepa
 
 Amazon Cognito handles sign-in through OAuth 2.0 with PKCE. The browser keeps the token in memory. Cognito redirects the reviewer to a registered callback URL that includes the application’s host, port and path.
 
-![Cognito identifies the reviewer. API Gateway validates the token before the request reaches Lambda.](../../images/5-Workshop/guides/03-en.svg)
+![Cognito sign-in, token validation and job ownership checks](../../images/5-Workshop/guides/03-en.svg)
 
-*Cognito identifies the reviewer. API Gateway validates the token before the request reaches Lambda.*
+*Figure 5.3.1. Cognito identifies the reviewer. API Gateway validates the token before the request reaches Lambda.*
 
 API Gateway checks the JWT issuer and audience. The Review API then checks whether the caller has access to the job. A valid token alone does not give one reviewer access to another reviewer’s results.
 
@@ -51,7 +51,9 @@ GET  /web/jobs/{job_id}
 GET  /web/jobs/{job_id}/results
 ```
 
-![JWT-protected API routes](../../images/5-Workshop/api-authorization.png)
+![JWT authorizers attached to API Gateway routes](../../images/5-Workshop/api-authorization.png)
+
+*Figure 5.3.2. API Gateway uses a JWT authorizer to protect the job routes shown here.*
 
 | Request | Response or effect |
 |---|---|
@@ -88,9 +90,9 @@ HTTP/1.1 200 OK
 
 ## 5.3.3 Job state and daily quota {#part-5-3-3}
 
-![DynamoDB stores the job and the shared execution slot in separate records.](../../images/5-Workshop/guides/04-en.svg)
+![Job transitions and the separate execution slot in DynamoDB](../../images/5-Workshop/guides/04-en.svg)
 
-*DynamoDB stores the job and the shared execution slot in separate records.*
+*Figure 5.3.3. DynamoDB tracks the job and the shared execution slot separately. The job can succeed before the slot becomes available.*
 
 The jobs table uses `job_id` as its key. Fields such as `status`, `input_key`, `input_version_id` and `attempt_count` tie progress to a specific upload. The separate review history preserves the original prediction when a reviewer edits a label.
 

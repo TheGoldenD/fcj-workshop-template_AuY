@@ -19,9 +19,9 @@ REPO=marstriage-ai/dev/inference
 aws ecr describe-images --region ap-southeast-2 --repository-name "$REPO" --image-ids imageTag="$RELEASE_TAG" --query 'imageDetails[0].imageDigest'
 ```
 
-![Kho ECR riêng lưu ảnh container của chương trình xử lý, tách biệt với các gói Lambda.](../../../images/5-Workshop/console/ecr-images.jpg)
+![Các ảnh container trong kho ECR riêng](../../../images/5-Workshop/console/ecr-images.jpg)
 
-*Kho ECR riêng lưu ảnh container của chương trình xử lý, tách biệt với các gói Lambda.*
+*Hình 5.5.1. Amazon ECR hiển thị các ảnh container của worker và mã băm tương ứng trong kho riêng.*
 
 Quy trình tạo RC8 cố định phiên bản ảnh nền Python 3.13 slim, xác minh mã băm của các gói wheel ARM64 có sẵn và chạy `pip check`. Để tái tạo bản dựng cần có ảnh nền trong bộ nhớ đệm, các tệp từ RC7, trọng số riêng và dữ liệu kiểm thử. Các lệnh sau mô tả quy trình đóng gói và kiểm tra. Định nghĩa tác vụ cho biết ảnh nào thực sự đã chạy.
 
@@ -42,13 +42,13 @@ Dispatcher gọi `RunTask` thay vì duy trì một dịch vụ ECS chạy liên 
 | RAM | 4096 MiB (4 GiB) |
 | Network | awsvpc |
 
-![Định nghĩa tác vụ E1 cấp 2 vCPU và 4 GiB bộ nhớ cho chương trình xử lý Linux/ARM64.](../../../images/5-Workshop/console/ecs-definition.jpg)
+![Cấu hình CPU và bộ nhớ của tác vụ Fargate](../../../images/5-Workshop/console/ecs-definition.jpg)
 
-*Định nghĩa tác vụ E1 cấp 2 vCPU và 4 GiB bộ nhớ cho chương trình xử lý Linux/ARM64.*
+*Hình 5.5.2. Định nghĩa tác vụ E1 cấp 2 vCPU và 4 GiB bộ nhớ cho chương trình xử lý Linux/ARM64.*
 
-![Trường ảnh container xác định bản phát hành bằng mã băm thay vì chỉ dựa vào thẻ.](../../../images/5-Workshop/console/worker-image.jpg)
+![Tham chiếu ảnh container của worker kèm mã băm SHA-256](../../../images/5-Workshop/console/worker-image.jpg)
 
-*Trường ảnh container xác định bản phát hành bằng mã băm thay vì chỉ dựa vào thẻ.*
+*Hình 5.5.3. Định nghĩa tác vụ xác định ảnh container của worker bằng mã băm SHA-256.*
 
 Chương trình xử lý sử dụng chế độ mạng `awsvpc`. Mạng con cần kết nối ra ECR, S3, SQS, DynamoDB và CloudWatch Logs. Do chương trình chủ động lấy tin nhắn từ hàng đợi, tác vụ không cần mở cổng web để nhận kết nối. Vai trò thực thi phục vụ việc tải ảnh container và khởi tạo nhật ký. Vai trò tác vụ cấp quyền cho các yêu cầu của ứng dụng.
 
@@ -64,9 +64,9 @@ Cấu hình tiến trình RC8 quy định các giá trị `uid=10001`, `NoNewPri
 
 ## 5.5.3 Xử lý ảnh và tạo kết quả {#part-5-5-3}
 
-![Hình 5.5.1. Chương trình xử lý chuyển phiên bản ảnh đã chọn trên S3 thành mặt nạ phân lớp và các lớp phục vụ đánh giá.](../../../images/5-Workshop/guides/inference-vi.svg)
+![Dữ liệu đầu vào, điểm phân lớp, mặt nạ và bản đồ độ bất định](../../../images/5-Workshop/guides/inference-vi.svg)
 
-*Hình 5.5.1. Chương trình xử lý chuyển phiên bản ảnh đã chọn trên S3 thành mặt nạ phân lớp và các lớp phục vụ đánh giá.*
+*Hình 5.5.4. Chương trình xử lý chuyển phiên bản ảnh đã chọn trên S3 thành mặt nạ phân lớp và các lớp phục vụ đánh giá.*
 
 Thao tác ghi có điều kiện trong DynamoDB cấp quyền xử lý công việc. Chương trình đọc đúng phiên bản ảnh từ S3, chuyển sang RGB và đổi kích thước mà vẫn giữ tỷ lệ. Phần đệm lấp đầy khung 256 × 256. Do trình duyệt đã cắt ảnh trước đó, tọa độ trên ảnh gốc có thể khác tọa độ trên lưới kết quả.
 
@@ -74,9 +74,9 @@ Mặt nạ hiển thị lớp địa hình có xác suất cao nhất. Entropy m
 
 ## 5.5.4 Vòng đời tác vụ và cách xử lý sự cố {#part-5-5-4}
 
-![Hình 5.5.2. Kết quả có thể xuất hiện trước khi ECS xác nhận tác vụ đã dừng và dispatcher giải phóng lượt xử lý.](../../../images/5-Workshop/guides/task-lifecycle-vi.svg)
+![Giám sát tác vụ và giải phóng lượt xử lý dùng chung](../../../images/5-Workshop/guides/task-lifecycle-vi.svg)
 
-*Hình 5.5.2. Kết quả có thể xuất hiện trước khi ECS xác nhận tác vụ đã dừng và dispatcher giải phóng lượt xử lý.*
+*Hình 5.5.5. Kết quả có thể xuất hiện trước khi ECS xác nhận tác vụ đã dừng và dispatcher giải phóng lượt xử lý.*
 
 Khi lượt xử lý ở trạng thái `ARMED`, dispatcher chờ tín hiệu từ hàm giám sát. Lượt chưa sử dụng hết hạn sau 115 giây. Điều kiện chuyển sang `SPENT` ngăn hai lần gọi dispatcher dùng chung một lượt. Khoảng thời gian 12 phút bắt đầu trước lệnh `RunTask`. Ở giây thứ 630, hàm giám sát yêu cầu dừng nếu tác vụ vẫn chạy. Thời điểm gửi yêu cầu có thể khác thời điểm tác vụ thực sự dừng.
 

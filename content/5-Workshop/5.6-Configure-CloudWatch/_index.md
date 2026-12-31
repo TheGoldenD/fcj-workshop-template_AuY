@@ -13,21 +13,21 @@ The dashboard, worker and dispatcher report different milestones. CloudWatch log
 
 The API, dispatcher and worker share the job ID. The dispatcher also records the ECS task ID, which links startup events to the job even before the worker receives its SQS message. The timeline below uses UTC.
 
-![The job ID and task ARN connect the logs and result records.](../../images/5-Workshop/guides/trace-results-en.webp)
+![Related records in the API, ECS, CloudWatch, DynamoDB and S3](../../images/5-Workshop/guides/trace-results-en.webp)
 
-*Figure 5.6.1. The job ID and task ARN link the API request to the worker log, the DynamoDB record and the S3 manifest. The arrows show how the records match, not the order of service calls.*
+*Figure 5.6.1. The job ID and task ARN connect the API request to the worker logs, job status and S3 manifest. The arrows show how to match records, not the sequence of AWS calls.*
 
-![The worker and observer logs have a seven-day retention period. The API and dispatcher logs remain available for fourteen days.](../../images/5-Workshop/console/log-groups.jpg)
+![CloudWatch log groups and their retention periods](../../images/5-Workshop/console/log-groups.jpg)
 
-*The worker and observer logs have a seven-day retention period. The API and dispatcher logs remain available for fourteen days.*
+*Figure 5.6.2. The worker and observer logs have a seven-day retention period. The API and dispatcher logs remain available for fourteen days.*
 
-![The recorded worker stream ends at 09:16:51 UTC. The task ID distinguishes it from nearby runs.](../../images/5-Workshop/console/worker-streams.jpg)
+![ECS worker log streams listed by last event](../../images/5-Workshop/console/worker-streams.jpg)
 
-*The recorded worker stream ends at 09:16:51 UTC. The task ID distinguishes it from nearby runs.*
+*Figure 5.6.3. The recorded worker stream ends at 09:16:51 UTC. The task ID distinguishes it from nearby runs.*
 
-![The worker logged a successful job and a batch of one message. The archive provides separate evidence of delivery.](../../images/5-Workshop/console/worker-events.jpg)
+![Worker log entries for success and the batch summary](../../images/5-Workshop/console/worker-events.jpg)
 
-*The worker logged a successful job and a batch of one message. The archive provides separate evidence of delivery.*
+*Figure 5.6.4. The worker log records a successful job and a batch of one message.*
 
 The first Logs Insights query groups the events for a single job in chronological order. Startup errors before the worker reads the queue may appear only in the task stream.
 
@@ -51,13 +51,13 @@ fields @timestamp, @logStream, @message
 
 The dispatcher waits for the ECS task, so its duration includes more than model execution. The observer runs every minute while On-demand is active, even when the queue is empty. Its invocation count cannot represent the number of images processed.
 
-![The dispatcher’s duration includes the time it spent waiting for ECS.](../../images/5-Workshop/console/dispatcher.jpg)
+![CloudWatch charts for the dispatcher Lambda function](../../images/5-Workshop/console/dispatcher.jpg)
 
-*The dispatcher’s duration includes the time it spent waiting for ECS.*
+*Figure 5.6.5. The dispatcher’s duration includes the time it spent waiting for the ECS task to stop.*
 
-![The scheduled observer ran independently of new submissions.](../../images/5-Workshop/console/deadline.jpg)
+![CloudWatch charts for the scheduled observer](../../images/5-Workshop/console/deadline.jpg)
 
-*The scheduled observer ran independently of new submissions.*
+*Figure 5.6.6. The observer runs on a schedule even when no new images arrive.*
 
 | Lambda | Invocations | Mean duration | Errors | Throttles |
 |---|---:|---:|---:|---:|

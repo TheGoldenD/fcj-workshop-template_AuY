@@ -23,13 +23,13 @@ The browser uploads directly to a private, versioned bucket using a presigned UR
 
 The Review API compares object metadata with the job record. The worker reads the accepted version of `inputs/jobs/<job_id>/image.jpg`. The E1.72 screenshots below show the input and the corresponding result objects under `predictions/`.
 
-![The input object has its own S3 version ID.](../../images/5-Workshop/console/s3-input.jpg)
+![S3 input object for one upload](../../images/5-Workshop/console/s3-input.jpg)
 
-*The input object has its own S3 version ID.*
+*Figure 5.4.1. The S3 input prefix contains the original image for a single job.*
 
-![The output prefix contains 13 result files and a separate completion manifest, `completed.json`.](../../images/5-Workshop/console/s3-results.jpg)
+![S3 object list with result files and a completion manifest](../../images/5-Workshop/console/s3-results.jpg)
 
-*The output prefix contains 13 result files and a separate completion manifest, `completed.json`.*
+*Figure 5.4.2. Amazon S3 stores 13 result files and a separate completion manifest, completed.json.*
 
 The metadata query below refers to a particular version. This distinction matters when a result is reviewed after a newer upload.
 
@@ -41,9 +41,9 @@ aws s3api head-object --bucket "$BUCKET" --key "$INPUT_KEY" --version-id "$VERSI
 
 The dispatcher changes the reservation from `ARMED` to `SPENT` after the observer confirms it. It then sends the ID to the Standard queue and calls ECS separately. The queue holds the message while the worker starts.
 
-![The dispatcher starts Fargate independently of SQS message delivery.](../../images/5-Workshop/guides/queue-delivery-en.webp)
+![The dispatcher sends an ID to SQS and starts a Fargate task separately](../../images/5-Workshop/guides/queue-delivery-en.webp)
 
-*Figure 5.4.1. The dispatcher sends the job ID to Amazon SQS and starts a separate Fargate task. The worker polls SQS. Repeated delivery failures move the message to the dead-letter queue.*
+*Figure 5.4.3. The dispatcher sends the job ID to Amazon SQS and starts a separate Fargate task. The worker polls SQS. Repeated delivery failures move the message to the dead-letter queue.*
 
 The message contains a schema version and the job ID, with no photograph or presigned URL:
 
@@ -51,13 +51,13 @@ The message contains a schema version and the job ID, with no photograph or pres
    {"schema_version": 1, "job_id": "e1730123456789abcdef0123456789ab"}
    ```
 
-![The main queue and its dead-letter queue (DLQ) hold messages at different stages of delivery.](../../images/5-Workshop/console/sqs-list.jpg)
+![SQS inference queue and its dead-letter queue](../../images/5-Workshop/console/sqs-list.jpg)
 
-*The main queue and its dead-letter queue (DLQ) hold messages at different stages of delivery.*
+*Figure 5.4.4. Amazon SQS lists the inference queue and its dead-letter queue. Messages that reach the receive limit move to the dead-letter queue.*
 
-![Visibility starts when the worker receives a message. Retention limits how long SQS stores it.](../../images/5-Workshop/console/sqs-e1.jpg)
+![SQS visibility timeout and message retention settings](../../images/5-Workshop/console/sqs-e1.jpg)
 
-*Visibility starts when the worker receives a message. Retention limits how long SQS stores it.*
+*Figure 5.4.5. The inference queue hides a received message for 15 minutes and retains messages for up to four days.*
 
 | Setting | Effect on job delivery |
 |---|---|

@@ -13,21 +13,21 @@ Giao diện, chương trình xử lý và dispatcher ghi nhận các mốc khác
 
 API, dispatcher và chương trình xử lý dùng chung mã công việc. Dispatcher còn ghi mã tác vụ ECS. Mã này giúp liên kết các sự kiện khởi động với công việc ngay cả trước khi chương trình nhận tin nhắn từ SQS. Các mốc dưới đây dùng giờ UTC.
 
-![Mã công việc và ARN tác vụ liên kết nhật ký với các bản ghi kết quả.](../../../images/5-Workshop/guides/trace-results-vi.svg)
+![Các bản ghi liên quan trong API, ECS, CloudWatch, DynamoDB và S3](../../../images/5-Workshop/guides/trace-results-vi.svg)
 
-*Hình 5.6.1. Mã công việc và ARN của tác vụ liên kết yêu cầu API với nhật ký của worker, bản ghi DynamoDB và bản kê kết quả trên S3. Mũi tên thể hiện cách đối chiếu các bản ghi, không phải thứ tự gọi dịch vụ.*
+*Hình 5.6.1. Mã công việc và ARN của tác vụ liên kết yêu cầu API với nhật ký của worker, trạng thái công việc và bản kê trên S3. Mũi tên thể hiện cách đối chiếu bản ghi, không phải thứ tự gọi dịch vụ AWS.*
 
-![Nhật ký của chương trình xử lý và hàm giám sát được lưu bảy ngày. Nhật ký API và dispatcher được lưu mười bốn ngày.](../../../images/5-Workshop/console/log-groups.jpg)
+![Các nhóm nhật ký CloudWatch và thời gian lưu](../../../images/5-Workshop/console/log-groups.jpg)
 
-*Nhật ký của chương trình xử lý và hàm giám sát được lưu bảy ngày. Nhật ký API và dispatcher được lưu mười bốn ngày.*
+*Hình 5.6.2. Nhật ký của chương trình xử lý và hàm giám sát được lưu bảy ngày. Nhật ký API và dispatcher được lưu mười bốn ngày.*
 
-![Luồng nhật ký của lần chạy được ghi nhận kết thúc lúc 09:16:51 UTC. Mã tác vụ giúp phân biệt với các lần chạy gần đó.](../../../images/5-Workshop/console/worker-streams.jpg)
+![Các luồng nhật ký của worker ECS theo thời điểm sự kiện cuối](../../../images/5-Workshop/console/worker-streams.jpg)
 
-*Luồng nhật ký của lần chạy được ghi nhận kết thúc lúc 09:16:51 UTC. Mã tác vụ giúp phân biệt với các lần chạy gần đó.*
+*Hình 5.6.3. Luồng nhật ký của lần chạy được ghi nhận kết thúc lúc 09:16:51 UTC. Mã tác vụ giúp phân biệt với các lần chạy gần đó.*
 
-![Nhật ký ghi nhận một công việc thành công và một tin nhắn trong đợt xử lý. Tệp nén là bằng chứng riêng về kết quả mà người dùng nhận được.](../../../images/5-Workshop/console/worker-events.jpg)
+![Các dòng nhật ký báo thành công và tổng kết đợt xử lý](../../../images/5-Workshop/console/worker-events.jpg)
 
-*Nhật ký ghi nhận một công việc thành công và một tin nhắn trong đợt xử lý. Tệp nén là bằng chứng riêng về kết quả mà người dùng nhận được.*
+*Hình 5.6.4. Nhật ký của worker ghi nhận một công việc thành công trong đợt xử lý gồm một tin nhắn.*
 
 Truy vấn Logs Insights đầu tiên sắp xếp các sự kiện của cùng một công việc theo thời gian. Lỗi khởi động trước khi nhận tin nhắn có thể chỉ xuất hiện trong luồng nhật ký của tác vụ.
 
@@ -51,13 +51,13 @@ fields @timestamp, @logStream, @message
 
 Dispatcher chờ tác vụ ECS nên thời lượng của hàm bao gồm cả thời gian ngoài quá trình dự đoán. Hàm giám sát chạy mỗi phút khi chế độ On-demand hoạt động, kể cả khi hàng đợi trống. Số lần gọi hàm này không phản ánh số ảnh đã phân tích.
 
-![Thời lượng của dispatcher bao gồm cả thời gian chờ ECS.](../../../images/5-Workshop/console/dispatcher.jpg)
+![Biểu đồ CloudWatch của hàm Lambda điều phối](../../../images/5-Workshop/console/dispatcher.jpg)
 
-*Thời lượng của dispatcher bao gồm cả thời gian chờ ECS.*
+*Hình 5.6.5. Thời gian chạy của hàm điều phối bao gồm cả thời gian chờ tác vụ ECS dừng.*
 
-![Hàm giám sát chạy theo lịch, độc lập với số yêu cầu mới.](../../../images/5-Workshop/console/deadline.jpg)
+![Biểu đồ CloudWatch của hàm giám sát chạy theo lịch](../../../images/5-Workshop/console/deadline.jpg)
 
-*Hàm giám sát chạy theo lịch, độc lập với số yêu cầu mới.*
+*Hình 5.6.6. Hàm giám sát chạy theo lịch ngay cả khi không có ảnh mới.*
 
 | Lambda | Lượt gọi | Thời lượng trung bình | Lỗi | Bị giới hạn |
 |---|---:|---:|---:|---:|

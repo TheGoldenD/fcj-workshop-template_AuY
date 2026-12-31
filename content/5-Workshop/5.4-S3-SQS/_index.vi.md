@@ -23,13 +23,13 @@ Trình duyệt tải ảnh trực tiếp lên bucket riêng có bật quản lý
 
 Review API đối chiếu siêu dữ liệu của đối tượng với bản ghi công việc. Chương trình xử lý đọc đúng phiên bản đã tiếp nhận tại `inputs/jobs/<job_id>/image.jpg`. Hai ảnh chụp E1.72 dưới đây thể hiện tệp đầu vào và bộ kết quả tương ứng trong `predictions/`.
 
-![Đối tượng đầu vào có mã phiên bản riêng trên S3.](../../../images/5-Workshop/console/s3-input.jpg)
+![Đối tượng ảnh đầu vào trên S3](../../../images/5-Workshop/console/s3-input.jpg)
 
-*Đối tượng đầu vào có mã phiên bản riêng trên S3.*
+*Hình 5.4.1. Tiền tố đầu vào trên S3 chứa ảnh gốc của một công việc.*
 
-![Thư mục kết quả có 13 tệp đầu ra và một tệp kê khai riêng là `completed.json`.](../../../images/5-Workshop/console/s3-results.jpg)
+![Danh sách tệp kết quả và bản kê hoàn tất trên S3](../../../images/5-Workshop/console/s3-results.jpg)
 
-*Thư mục kết quả có 13 tệp đầu ra và một tệp kê khai riêng là `completed.json`.*
+*Hình 5.4.2. Amazon S3 lưu 13 tệp kết quả và một tệp kê khai riêng mang tên completed.json.*
 
 Truy vấn siêu dữ liệu dưới đây tham chiếu đến một phiên bản cụ thể. Điều này giúp tránh ghép kết quả cũ với ảnh mới khi đánh giá lại.
 
@@ -41,9 +41,9 @@ aws s3api head-object --bucket "$BUCKET" --key "$INPUT_KEY" --version-id "$VERSI
 
 Sau khi hàm giám sát xác nhận lượt xử lý, dispatcher chuyển trạng thái từ `ARMED` sang `SPENT`. Dispatcher gửi mã công việc vào hàng đợi Standard rồi gọi ECS bằng một yêu cầu riêng. Hàng đợi giữ tin nhắn trong lúc chương trình xử lý khởi động.
 
-![Dispatcher khởi chạy Fargate độc lập với quá trình chuyển tin nhắn của SQS.](../../../images/5-Workshop/guides/queue-delivery-vi.svg)
+![Dispatcher gửi mã vào SQS và khởi chạy tác vụ Fargate bằng hai lệnh riêng](../../../images/5-Workshop/guides/queue-delivery-vi.svg)
 
-*Hình 5.4.1. Dispatcher gửi mã công việc vào Amazon SQS và khởi chạy riêng một tác vụ Fargate. Worker nhận tin nhắn từ SQS. Tin nhắn vượt quá số lần nhận cho phép sẽ chuyển sang hàng đợi lỗi.*
+*Hình 5.4.3. Dispatcher gửi mã công việc vào Amazon SQS và khởi chạy riêng một tác vụ Fargate. Worker nhận tin nhắn từ SQS. Tin nhắn vượt quá số lần nhận cho phép sẽ chuyển sang hàng đợi lỗi.*
 
 Tin nhắn chỉ chứa phiên bản cấu trúc dữ liệu và mã công việc, không chứa ảnh hay URL ký sẵn:
 
@@ -51,13 +51,13 @@ Tin nhắn chỉ chứa phiên bản cấu trúc dữ liệu và mã công việ
    {"schema_version": 1, "job_id": "e1730123456789abcdef0123456789ab"}
    ```
 
-![Hàng đợi chính và hàng đợi thư lỗi (DLQ) lưu tin nhắn ở những giai đoạn chuyển giao khác nhau.](../../../images/5-Workshop/console/sqs-list.jpg)
+![Hàng đợi xử lý và hàng đợi lỗi trong SQS](../../../images/5-Workshop/console/sqs-list.jpg)
 
-*Hàng đợi chính và hàng đợi thư lỗi (DLQ) lưu tin nhắn ở những giai đoạn chuyển giao khác nhau.*
+*Hình 5.4.4. Amazon SQS hiển thị hàng đợi xử lý và hàng đợi lỗi. Tin nhắn đạt giới hạn số lần nhận sẽ được chuyển sang hàng đợi lỗi.*
 
-![Thời gian ẩn bắt đầu khi chương trình xử lý nhận tin nhắn. Thời gian lưu giữ giới hạn khoảng thời gian tin nhắn tồn tại trong SQS.](../../../images/5-Workshop/console/sqs-e1.jpg)
+![Cấu hình thời gian ẩn và thời gian lưu tin nhắn trên SQS](../../../images/5-Workshop/console/sqs-e1.jpg)
 
-*Thời gian ẩn bắt đầu khi chương trình xử lý nhận tin nhắn. Thời gian lưu giữ giới hạn khoảng thời gian tin nhắn tồn tại trong SQS.*
+*Hình 5.4.5. Hàng đợi xử lý ẩn tin nhắn trong 15 phút sau khi nhận và lưu tin nhắn tối đa bốn ngày.*
 
 | Cấu hình | Ảnh hưởng đến việc chuyển tin nhắn |
 |---|---|

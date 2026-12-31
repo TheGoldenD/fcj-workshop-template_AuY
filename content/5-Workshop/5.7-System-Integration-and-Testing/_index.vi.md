@@ -13,15 +13,15 @@ Lần chạy E1.73 được lưu tại Sydney tạo ra tệp ZIP chứa đủ 13
 
 Giao diện Local nhận ảnh JPEG hoặc PNG tối đa 10 MiB, với mỗi chiều không quá 4.096 điểm ảnh. Ví dụ cho thấy phần ảnh cắt ở giữa trước khi mô hình chạy trên CPU. Hai ảnh cùng tên chưa đủ để kết luận phiên bản chạy trên AWS đã xử lý cùng một vùng ảnh.
 
-![Hình 5.7.1. Giao diện Local nhận ảnh từ máy người dùng.](../../../images/5-Workshop/demo/frame-9.jpg)
+![Giao diện Local trước khi chọn ảnh](../../../images/5-Workshop/demo/frame-9.jpg)
 
 *Hình 5.7.1. Giao diện Local nhận ảnh từ máy người dùng.*
 
-![Hình 5.7.2. Màn hình xem trước hiển thị ảnh Mars.jpg với kích thước 1024 × 1024 điểm ảnh.](../../../images/5-Workshop/demo/frame-6.jpg)
+![Ảnh xem trước hình vuông của Mars.jpg ở chế độ Local](../../../images/5-Workshop/demo/frame-6.jpg)
 
 *Hình 5.7.2. Màn hình xem trước hiển thị ảnh Mars.jpg với kích thước 1024 × 1024 điểm ảnh.*
 
-![Khi SegFormer-B0 chạy trên CPU, nút phân tích chuyển sang trạng thái “Đang phân tích”.](../../../images/5-Workshop/demo/frame-7.jpg)
+![Giao diện Local hiển thị trạng thái đang phân tích](../../../images/5-Workshop/demo/frame-7.jpg)
 
 *Hình 5.7.3. Khi SegFormer-B0 chạy trên CPU, nút phân tích chuyển sang trạng thái “Đang phân tích”.*
 
@@ -31,15 +31,15 @@ Giao diện Local nhận ảnh JPEG hoặc PNG tối đa 10 MiB, với mỗi chi
 
 Hồ sơ E1.73 ghi nhận một ảnh được tiếp nhận. Cognito xác thực người dùng, trình duyệt tải ảnh lên S3 và API tiếp nhận công việc. Hệ thống tính lượt này vào hạn mức chung dù kết quả xử lý sau đó thành công hay thất bại.
 
-![Hình 5.7.4. Giao diện đám mây sử dụng Amazon Cognito để đăng nhập.](../../../images/5-Workshop/demo/frame-5.jpg)
+![Giao diện AWS On-demand trước khi đăng nhập](../../../images/5-Workshop/demo/frame-5.jpg)
 
 *Hình 5.7.4. Giao diện đám mây sử dụng Amazon Cognito để đăng nhập.*
 
-![Hình 5.7.5. Màn hình đăng nhập Cognito đã ẩn thông tin tài khoản.](../../../images/5-Workshop/demo/cognito.jpg)
+![Biểu mẫu đăng nhập Cognito đã ẩn thông tin tài khoản](../../../images/5-Workshop/demo/cognito.jpg)
 
 *Hình 5.7.5. Màn hình đăng nhập Cognito đã ẩn thông tin tài khoản.*
 
-![Hình 5.7.6. Giao diện theo dõi ảnh qua mã công việc. Ảnh chụp đã ẩn mã này.](../../../images/5-Workshop/demo/aws-job.jpg)
+![Ảnh xem trước và mã công việc đã ẩn trên giao diện AWS](../../../images/5-Workshop/demo/aws-job.jpg)
 
 *Hình 5.7.6. Giao diện theo dõi ảnh qua mã công việc. Ảnh chụp đã ẩn mã này.*
 
@@ -58,15 +58,15 @@ Trình duyệt hỏi trạng thái khoảng năm giây một lần trong tối �
 | `entropy.npy` và `calibrated_entropy.npy` | Độ bất định trước và sau khi hiệu chỉnh bằng nhiệt độ. |
 | `terrain_concern.npy` | Trọng số địa hình kết hợp với độ bất định đã hiệu chỉnh. Điểm này không xác nhận một tuyến đường an toàn. |
 
-![Hình 5.7.7. Giao diện AWS ghi nhận đủ 13 tệp và hiển thị lớp phủ phân vùng.](../../../images/5-Workshop/demo/aws-mask.jpg)
+![Giao diện AWS sau khi xác minh đủ 13 tệp](../../../images/5-Workshop/demo/aws-mask.jpg)
 
 *Hình 5.7.7. Giao diện AWS ghi nhận đủ 13 tệp và hiển thị lớp phủ phân vùng.*
 
-![Hình 5.7.8. Thanh phân cách chia ảnh gốc và lớp mức lưu ý trên AWS.](../../../images/5-Workshop/demo/frame-3.jpg)
+![Thanh trượt so sánh ảnh gốc với bản đồ mức lưu ý](../../../images/5-Workshop/demo/frame-3.jpg)
 
 *Hình 5.7.8. Thanh phân cách chia ảnh gốc và lớp mức lưu ý trên AWS.*
 
-![Hình 5.7.9. Chế độ Local có lớp mức lưu ý và bảng đánh giá riêng để hiệu chỉnh nhãn.](../../../images/5-Workshop/demo/frame-8.jpg)
+![Bảng đánh giá ở chế độ Local bên cạnh bản đồ mức lưu ý](../../../images/5-Workshop/demo/frame-8.jpg)
 
 *Hình 5.7.9. Chế độ Local có lớp mức lưu ý và bảng đánh giá riêng để hiệu chỉnh nhãn.*
 

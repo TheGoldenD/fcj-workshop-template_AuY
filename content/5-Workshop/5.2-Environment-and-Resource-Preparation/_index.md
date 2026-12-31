@@ -74,9 +74,9 @@ ls -d artifacts/docker-build-e1-rc5/bundle
 
 The E1.73 launcher used `app.serve(demand=True)` with private configuration, `services/research_v1/ondemand/` and `frontend/e1-offline/cloud/demand.js`. The label **AWS Cloud · On-demand** distinguished this mode from the legacy **HOLD** screen.
 
-![Image selection in the Local dashboard.](../../images/5-Workshop/local-dashboard.png)
+![Local dashboard with a file picker and a drop area](../../images/5-Workshop/local-dashboard.png)
 
-*Image selection in the Local dashboard.*
+*Figure 5.2.1. The Local dashboard supports file selection and drag-and-drop uploads from the workstation.*
 
 Missing dependencies prevent Python imports, while missing weights prevent inference. A process already using the dashboard port prevents a second launcher from binding to it. A Docker client without a running engine affects the container build only.
 

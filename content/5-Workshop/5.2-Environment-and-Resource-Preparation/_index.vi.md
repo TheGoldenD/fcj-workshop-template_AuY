@@ -74,9 +74,9 @@ ls -d artifacts/docker-build-e1-rc5/bundle
 
 Bản E1.73 dùng `app.serve(demand=True)` cùng cấu hình riêng, `services/research_v1/ondemand/` và `frontend/e1-offline/cloud/demand.js`. Nhãn **AWS Cloud · On-demand** giúp phân biệt chế độ này với màn hình **HOLD** của bản cũ.
 
-![Giao diện chọn ảnh ở chế độ Local.](../../../images/5-Workshop/local-dashboard.png)
+![Màn hình Local với nút chọn tệp và vùng thả ảnh](../../../images/5-Workshop/local-dashboard.png)
 
-*Giao diện chọn ảnh ở chế độ Local.*
+*Hình 5.2.1. Ở chế độ Local, người dùng có thể chọn tệp hoặc kéo thả ảnh từ máy tính vào giao diện.*
 
 Thiếu thư viện khiến Python không thể nạp mô-đun, còn thiếu trọng số khiến mô hình không thể dự đoán. Cổng đã có tiến trình sử dụng ảnh hưởng đến việc mở giao diện. Docker client không kết nối được với Docker Engine chỉ ảnh hưởng đến khâu tạo ảnh container.
 

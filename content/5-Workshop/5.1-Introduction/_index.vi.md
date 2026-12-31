@@ -31,9 +31,9 @@ Môi trường E1.73 chạy tại **Châu Á Thái Bình Dương (Sydney)** (`ap
 
 Trình duyệt gửi yêu cầu đến API nhưng tải ảnh lên và nhận kết quả trực tiếp qua Amazon S3. Các mũi tên màu xanh biểu thị luồng truyền tệp. Đường nét đứt thể hiện cách hàm giám sát tiếp tục theo dõi tác vụ ngay cả khi người dùng đóng trình duyệt.
 
-![Chín bước xử lý ảnh trên AWS từ Cognito đến ECS Fargate và S3](../../../images/5-Workshop/guides/end-to-end-workflow.png)
+![Sơ đồ xử lý trên AWS từ đăng nhập đến đánh giá ảnh](../../../images/5-Workshop/guides/end-to-end-workflow.png)
 
-*Trình duyệt tải tệp trực tiếp lên và xuống từ S3. API quản lý trạng thái tác vụ và quyền tải kết quả.*
+*Hình 5.1.1. Trình duyệt tải tệp trực tiếp lên và xuống từ S3. API quản lý trạng thái tác vụ và quyền tải kết quả.*
 
 1. **Amazon Cognito** xác thực người dùng qua OAuth 2.0 với PKCE. Trình duyệt nhận token để gọi API.
 2. **API Gateway** xác minh JWT. Review API chạy trên Lambda kiểm tra quyền, tạo bản ghi tác vụ trong DynamoDB và trả URL tải lên có thời hạn.
@@ -51,9 +51,9 @@ Bảng điều khiển định kỳ lấy trạng thái từ API. Công việc c
 
 Nhóm sử dụng mô hình SegFormer-B0 đã học từ ảnh có nhãn của AI4MARS. Mô hình gán nhãn cho từng điểm ảnh trên lưới 256 × 256. Lớp phủ màu giúp nhận ra sai lệch nhỏ, đặc biệt ở mép đá.
 
-![Lớp phủ thể hiện ranh giới giữa các vùng địa hình dự đoán trên ảnh gốc.](../../../images/5-Workshop/demo/aws-mask.jpg)
+![Ảnh địa hình gốc bên cạnh mặt nạ phân vùng màu](../../../images/5-Workshop/demo/aws-mask.jpg)
 
-*Lớp phủ thể hiện ranh giới giữa các vùng địa hình dự đoán trên ảnh gốc.*
+*Hình 5.1.2. Giao diện chia đôi đặt ảnh địa hình gốc cạnh mặt nạ phân vùng của mô hình.*
 
 | Lớp dữ liệu | Ý nghĩa |
 |---|---|

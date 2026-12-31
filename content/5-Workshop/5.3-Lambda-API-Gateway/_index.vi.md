@@ -14,9 +14,9 @@ Trong MarsTriage AI, tải ảnh lên và tiếp nhận ảnh để phân tích 
 
 Amazon Cognito xử lý đăng nhập bằng OAuth 2.0 với PKCE. Trình duyệt giữ token trong bộ nhớ. Cognito chuyển hướng người dùng về URL đã đăng ký, gồm máy chủ, cổng và đường dẫn của ứng dụng.
 
-![Cognito xác thực người dùng. API Gateway kiểm tra token trước khi chuyển yêu cầu đến Lambda.](../../../images/5-Workshop/guides/03-vi.svg)
+![Luồng đăng nhập Cognito, xác thực token và kiểm tra chủ sở hữu](../../../images/5-Workshop/guides/03-vi.svg)
 
-*Cognito xác thực người dùng. API Gateway kiểm tra token trước khi chuyển yêu cầu đến Lambda.*
+*Hình 5.3.1. Cognito xác thực người dùng. API Gateway kiểm tra token trước khi chuyển yêu cầu đến Lambda.*
 
 API Gateway kiểm tra bên phát hành và đối tượng nhận JWT. Sau đó, Review API xác định người gửi có quyền truy cập công việc hay không. Token hợp lệ không cho phép người dùng xem kết quả của người khác.
 
@@ -51,7 +51,9 @@ GET  /web/jobs/{job_id}
 GET  /web/jobs/{job_id}/results
 ```
 
-![Các tuyến API được bảo vệ bằng JWT](../../../images/5-Workshop/api-authorization.png)
+![Các tuyến API Gateway sử dụng trình xác thực JWT](../../../images/5-Workshop/api-authorization.png)
+
+*Hình 5.3.2. API Gateway dùng trình xác thực JWT để bảo vệ các tuyến API quản lý công việc trong hình.*
 
 | Yêu cầu | Phản hồi hoặc tác động |
 |---|---|
@@ -88,9 +90,9 @@ HTTP/1.1 200 OK
 
 ## 5.3.3 Trạng thái công việc và hạn mức trong ngày {#part-5-3-3}
 
-![DynamoDB lưu thông tin công việc và lượt xử lý dùng chung ở các bản ghi riêng.](../../../images/5-Workshop/guides/04-vi.svg)
+![Các trạng thái công việc và lượt xử lý riêng trong DynamoDB](../../../images/5-Workshop/guides/04-vi.svg)
 
-*DynamoDB lưu thông tin công việc và lượt xử lý dùng chung ở các bản ghi riêng.*
+*Hình 5.3.3. DynamoDB lưu riêng trạng thái công việc và lượt xử lý dùng chung. Công việc có thể hoàn tất trước khi hệ thống giải phóng lượt xử lý.*
 
 Bảng công việc dùng `job_id` làm khóa. Các trường `status`, `input_key`, `input_version_id` và `attempt_count` cho biết tiến độ xử lý ứng với phiên bản ảnh nào. Lịch sử hiệu chỉnh được lưu riêng để giữ nguyên dự đoán gốc khi người đánh giá sửa nhãn.
 
