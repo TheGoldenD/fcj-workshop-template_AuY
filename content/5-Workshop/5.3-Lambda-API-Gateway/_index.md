@@ -14,7 +14,7 @@ In MarsTriage AI, uploading a photograph and accepting it for inference are sepa
 
 Amazon Cognito handles sign-in through OAuth 2.0 with PKCE. The browser keeps the token in memory. Cognito redirects the reviewer to a registered callback URL that includes the application’s host, port and path.
 
-![Cognito sign-in, token validation and job ownership checks](../../images/5-Workshop/guides/03-en.svg)
+![Cognito sign-in, token validation and job ownership checks](../../images/5-Workshop/guides/03-en.webp)
 
 *Figure 5.3.1. Cognito identifies the reviewer. API Gateway validates the token before the request reaches Lambda.*
 
@@ -90,7 +90,7 @@ HTTP/1.1 200 OK
 
 ## 5.3.3 Job state and daily quota {#part-5-3-3}
 
-![Job transitions and the separate execution slot in DynamoDB](../../images/5-Workshop/guides/04-en.svg)
+![Job transitions and the separate execution slot in DynamoDB](../../images/5-Workshop/guides/04-en.webp)
 
 *Figure 5.3.3. DynamoDB tracks the job and the shared execution slot separately. The job can succeed before the slot becomes available.*
 

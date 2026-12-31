@@ -64,7 +64,7 @@ The RC8 process configuration specifies `uid=10001`, `NoNewPrivs=1`, `caps=0`, `
 
 ## 5.5.3 Image processing and output generation {#part-5-5-3}
 
-![Model inputs, class scores, segmentation and uncertainty maps](../../images/5-Workshop/guides/inference-en.svg)
+![Model inputs, class scores, segmentation and uncertainty maps](../../images/5-Workshop/guides/inference-en.webp)
 
 *Figure 5.5.4. The worker converts the selected S3 version into a class mask and review layers.*
 
@@ -74,7 +74,7 @@ The mask shows the most likely terrain class. Entropy describes how the probabil
 
 ## 5.5.4 Task lifecycle and recovery {#part-5-5-4}
 
-![Task monitoring and release of the shared slot](../../images/5-Workshop/guides/task-lifecycle-en.svg)
+![Task monitoring and release of the shared slot](../../images/5-Workshop/guides/task-lifecycle-en.webp)
 
 *Figure 5.5.5. The result becomes available before ECS confirms shutdown and the dispatcher releases the slot.*
 
