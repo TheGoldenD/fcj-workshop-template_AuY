@@ -1,6 +1,6 @@
 ---
 title: "Báo cáo thực tập"
-date: 2024-01-01
+date: 2026-12-31
 weight: 1
 chapter: false
 ---
@@ -9,7 +9,7 @@ chapter: false
 ### Thông tin sinh viên:
 &emsp; **Họ và tên:** Phan Vũ Hoàng Long
 
-&emsp; **Số điện thoại:** 0866448616 
+&emsp; **Số điện thoại:** 0866448616
 
 &emsp; **Email:** thisisjohn0612@gmail.com
 
@@ -23,18 +23,16 @@ chapter: false
 
 &emsp; **Vị trí thực tập:** Workforce Bootcamp - First Cloud AI Journey
 
-&emsp; **Thời gian thực tập:** Từ ngày 12/10/2026 đến ngày 31/12/2025
+&emsp; **Thời gian thực tập:** Từ ngày 12/10/2026 đến ngày 31/12/2026
 
-![Ảnh đại diện của bạn](/images/avatar.png)
-
-
+![Phan Vũ Hoàng Long](../images/avatar.png)
 
 ### Nội dung báo cáo
 
-1.  [Worklog](1-Worklog/)
-2.  [Proposal](2-Proposal/)
-3.  [Các bài blogs đã đăng](3-BlogsPosted/)
-4.  [Các events đã tham gia](4-EventParticipated/)
-5.  [Workshop](5-Workshop/)
-6.  [Tự đánh giá](6-Self-evaluation/)
-7.  [Chia sẻ, đóng góp ý kiến](7-Feedback/)
+1.  [Worklog](1-worklog/)
+2.  [Proposal](2-proposal/)
+3.  [Các bài viết đã đăng](3-blogsposted/)
+4.  [Các sự kiện đã tham gia](4-eventparticipated/)
+5.  [Workshop](5-workshop/)
+6.  [Tự đánh giá](6-self-evaluation/)
+7.  [Chia sẻ, đóng góp ý kiến](7-feedback/)

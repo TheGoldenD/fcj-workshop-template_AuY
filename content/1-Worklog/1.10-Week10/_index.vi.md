@@ -8,31 +8,28 @@ pre: " <b> 1.10. </b> "
 
 **Thời gian:** 21/12/2026 – 25/12/2026
 
-**Trạng thái:** Tuần hiện tại — công việc và kết quả dự kiến, chưa xác nhận hoàn thành.
+Trong tuần này, tôi tập trung chỉnh sửa bản đề xuất và báo cáo workshop của dự án MarsTriage AI. Tôi đối chiếu sơ đồ kiến trúc với sơ đồ quy trình xử lý để đảm bảo cả hai cùng mô tả đúng cách hệ thống hoạt động.
 
-### Mục tiêu tuần 10:
+### Công việc đã thực hiện
 
-- Chuẩn bị phép thử có thể lặp lại với một ảnh và nêu tiêu chí xác nhận kết quả.
-- Ước tính chi phí thực hành và ghi rõ ai có quyền dọn dẹp từng tài nguyên.
+| Nội dung | Công việc của tôi |
+| --- | --- |
+| Bản đề xuất | Tôi cập nhật sơ đồ kiến trúc AWS và mô tả đường đi của một yêu cầu từ trình duyệt đến tác vụ suy luận. Tôi tách rõ hai thao tác của bộ điều phối: gửi mã công việc vào Amazon SQS và khởi chạy tác vụ Fargate. |
+| Workshop | Tôi đưa phần tổng quan về môi trường AWS lên đầu phần giới thiệu, gộp các mục có nội dung liên quan và chuyển cách viết từ hướng dẫn từng bước sang báo cáo về dự án. |
+| Sơ đồ và chú thích | Tôi đối chiếu các sơ đồ với nội dung trong báo cáo, sau đó đặt số thứ tự và chú thích bên dưới mỗi hình. |
+| Báo cáo trên Hugo | Tôi sắp xếp các trang tiếng Anh và tiếng Việt, chuẩn bị nội dung và hình ảnh của workshop để đăng lên GitHub Pages. |
 
-### Công việc cần thực hiện trong tuần:
+### Điều tôi học được
 
-| Thứ | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
-| :---: | :--- | :---: | :---: | :--- |
-| 2 | **Kiến trúc workshop:** <br>&emsp; - Tách ví dụ backend EC2 và phân phối web qua CloudFront khỏi API tác vụ và worker Fargate của E0. Không đưa việc kích hoạt E1 trên AWS vào bài thực hành. | 21/12/2026 | Dự kiến: 21/12/2026 | [Kho mã nguồn dự án](https://github.com/LUONGDUCTHINH/marstriage-ai) <br> [Điện toán ECS](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/launch_types.html) |
-| 3 | **Định giá AWS và thời gian tác vụ:** <br>&emsp; - Ôn tập cách tính giá, quản lý ngân sách AWS và phân biệt thời gian suy luận với thời gian tồn tại tác vụ được tính phí | 22/12/2026 | Dự kiến: 22/12/2026 | [Video 1](https://youtu.be/7HKot-brXFE) <br> [Kho mã nguồn dự án](https://github.com/LUONGDUCTHINH/marstriage-ai) |
-| 4 | **Kiểm thử với một ảnh:** <br>&emsp; - Viết kịch bản đăng nhập, tải ảnh, theo dõi tác vụ và nhận 7 tệp E0. Bổ sung trường hợp ảnh tải lên bị từ chối. | 23/12/2026 | Dự kiến: 23/12/2026 | [Kho mã nguồn dự án](https://github.com/LUONGDUCTHINH/marstriage-ai) |
-| 5 | **Danh sách dọn dẹp:** <br>&emsp; - Tách tài nguyên tạm của bài thực hành khỏi tài nguyên dùng chung. Liệt kê tác vụ, dữ liệu lưu trữ, nhật ký và chi phí mà người phụ trách cần kiểm tra sau buổi thực hành. | 24/12/2026 | Dự kiến: 24/12/2026 | [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html) <br> [Terraform dự án](https://github.com/LUONGDUCTHINH/marstriage-ai/tree/main/infra/aws) |
-| 6 | **Rà soát minh chứng:** <br>&emsp; - Đối chiếu từng bước workshop với sơ đồ, kết quả kiểm thử hoặc ảnh chụp đã che thông tin nhạy cảm. Liệt kê minh chứng còn thiếu và các bước chưa xác minh. | 25/12/2026 | Dự kiến: 25/12/2026 | [Kho mã nguồn dự án](https://github.com/LUONGDUCTHINH/marstriage-ai) |
+Khi theo dõi quá trình xử lý một bức ảnh từ đầu đến cuối, tôi thấy dễ giải thích hơn vì sao trình duyệt tải ảnh trực tiếp lên S3 còn hàng đợi chỉ nhận mã công việc. Cách này cũng giúp tôi phát hiện những chỗ mà chú thích mô tả một bước khác với bước thể hiện trong sơ đồ.
 
-### Kết quả đạt được tuần 10 (dự kiến):
+### Tài liệu tham khảo
 
-- Danh sách kiểm thử cho giao diện, API tác vụ và 7 tệp kết quả E0.
-- Bản ước tính chi phí phân biệt thời gian chạy worker với thời gian suy luận của mô hình.
-- Danh sách dọn dẹp nêu rõ tài nguyên dùng chung cần giữ lại và minh chứng còn thiếu.
+- [Kho mã nguồn dự án](https://github.com/LUONGDUCTHINH/marstriage-ai)
+- [Tổng quan workshop](../../5-workshop/)
 
 ### Video học tập
 
-**AWS Certified Cloud Practitioner Certification Course 2026 (freeCodeCamp.org)** — Thanh toán, định giá và ôn tập Well-Architected.
+**AWS Certified Cloud Practitioner Certification Course 2026 (freeCodeCamp.org)** — Cách tính giá, thanh toán và khung kiến trúc AWS Well-Architected.
 
 {{< youtube 7HKot-brXFE >}}

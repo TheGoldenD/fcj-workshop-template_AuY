@@ -6,9 +6,9 @@ chapter: false
 pre: " <b> 1. </b> "
 ---
 
-This worklog follows my AWS and Terraform studies from 23 October to 25 December 2026. I started with EC2 and private S3 access, then used the MARSTRIAGE-AI project to study how an image moves from the browser to a Fargate worker and back. The final weeks focus on delivering the frontend, monitoring jobs and preparing the workshop.
+My internship at AWS ran from **12 October to 31 December 2026**. These ten entries cover **23 October to 25 December 2026**. I started with EC2 and private access to S3, then followed a rover image through MarsTriage AI, from the browser upload to the results returned by the Fargate worker.
 
-The daily entries are reconstructed from learning materials and team milestones. Week 1 covers Friday only. Week 10 is a plan. The EC2 and CloudFront exercises are design comparisons, not records of a live project deployment.
+I reconstructed the daily entries from study materials and team milestones. Week 1 covers Friday only. I used the EC2 and CloudFront exercises to compare designs. In Week 10, I reviewed the proposal and prepared the workshop report for publication on the Hugo site.
 
 ### Weekly worklogs
 
@@ -23,7 +23,7 @@ The daily entries are reconstructed from learning materials and team milestones.
 | 7 | 30/11/2026 – 04/12/2026 | [E0 AWS Pipeline and Web Integration](1.7-week7/) |
 | 8 | 07/12/2026 – 11/12/2026 | [Frontend Delivery with S3 and CloudFront](1.8-week8/) |
 | 9 | 14/12/2026 – 18/12/2026 | [CloudWatch Monitoring and Integration Checks](1.9-week9/) |
-| 10 | 21/12/2026 – 25/12/2026 | [Integration Testing, Costs and Cleanup](1.10-week10/) |
+| 10 | 21/12/2026 – 25/12/2026 | [Workshop Review and Report Preparation](1.10-week10/) |
 
 ### Learning references
 

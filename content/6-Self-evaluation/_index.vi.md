@@ -1,12 +1,12 @@
 ---
 title: "Tự đánh giá"
-date: 2026-12-24
+date: 2026-12-31
 weight: 6
 chapter: false
 pre: " <b> 6. </b> "
 ---
 
-Từ khi bắt đầu thực tập trong chương trình First Cloud AI Journey (FCAJ) vào ngày 23/10/2026, em đã có cơ hội tìm hiểu các dịch vụ AWS và cách ứng dụng vào dự án **MARSTRIAGE-AI**. Quá trình thực tập giúp em kết nối kiến thức lý thuyết với kiến trúc cloud, suy luận AI, tích hợp hệ thống và viết tài liệu kỹ thuật.
+Trong kỳ thực tập tại **AWS** từ ngày **12/10/2026** đến ngày **31/12/2026**, em đã có cơ hội tìm hiểu các dịch vụ AWS và cách ứng dụng vào dự án **MARSTRIAGE-AI** trong chương trình First Cloud AI Journey (FCAJ). Quá trình thực tập giúp em kết nối kiến thức lý thuyết với kiến trúc cloud, suy luận AI, tích hợp hệ thống và viết tài liệu kỹ thuật.
 
 Thông qua làm việc nhóm, tự học và tham gia các sự kiện cộng đồng, em tự tin hơn trong việc tiếp thu công nghệ mới và hoàn thành nhiệm vụ được giao. Tuy nhiên, em vẫn cần cải thiện kiến thức chuyên môn, tính chủ động, kỹ năng giao tiếp và khả năng giải quyết vấn đề.
 

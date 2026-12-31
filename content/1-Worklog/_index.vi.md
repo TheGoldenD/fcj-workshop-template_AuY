@@ -6,9 +6,9 @@ chapter: false
 pre: " <b> 1. </b> "
 ---
 
-Nhật ký ghi lại quá trình học AWS và Terraform từ 23/10 đến 25/12/2026. Tôi bắt đầu với EC2 và cách truy cập S3 qua mạng riêng, sau đó tìm hiểu cách dự án MARSTRIAGE-AI chuyển ảnh từ trình duyệt đến tác vụ Fargate và trả kết quả. Các tuần cuối tập trung vào phân phối giao diện web, giám sát tác vụ và chuẩn bị workshop.
+Kỳ thực tập của tôi tại AWS kéo dài từ **12/10/2026 đến 31/12/2026**. Mười bài nhật ký dưới đây ghi lại giai đoạn từ **23/10/2026 đến 25/12/2026**. Tôi bắt đầu với EC2 và cách truy cập S3 qua mạng riêng, sau đó tìm hiểu cách MarsTriage AI xử lý ảnh từ lúc người dùng tải ảnh lên cho đến khi nhận được kết quả từ tác vụ Fargate.
 
-Nội dung từng ngày được tổng hợp lại từ tài liệu học tập và các cột mốc của nhóm. Tuần 1 chỉ có thứ Sáu. Tuần 10 là kế hoạch dự kiến. Các bài tập EC2 và CloudFront dùng để so sánh phương án thiết kế, không xác nhận dự án đã triển khai những dịch vụ này.
+Tôi tổng hợp nội dung từng ngày từ tài liệu học tập và các cột mốc của nhóm. Tuần 1 chỉ ghi lại ngày thứ Sáu. Tôi dùng các bài tập về EC2 và CloudFront để so sánh các phương án thiết kế. Trong tuần 10, tôi rà soát bản đề xuất và chuẩn bị báo cáo workshop để đăng lên trang Hugo.
 
 ### Nhật ký theo tuần
 
@@ -23,7 +23,7 @@ Nội dung từng ngày được tổng hợp lại từ tài liệu học tập
 | 7 | 30/11/2026 – 04/12/2026 | [Tích hợp quy trình AWS E0 và giao diện web](1.7-week7/) |
 | 8 | 07/12/2026 – 11/12/2026 | [Phân phối giao diện web qua S3 và CloudFront](1.8-week8/) |
 | 9 | 14/12/2026 – 18/12/2026 | [Giám sát bằng CloudWatch và kiểm tra tích hợp](1.9-week9/) |
-| 10 | 21/12/2026 – 25/12/2026 | [Kiểm thử tích hợp, chi phí và dọn dẹp tài nguyên](1.10-week10/) |
+| 10 | 21/12/2026 – 25/12/2026 | [Rà soát workshop và chuẩn bị báo cáo](1.10-week10/) |
 
 ### Tài liệu học tập
 

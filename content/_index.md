@@ -1,6 +1,6 @@
 ---
 title: "Internship Report"
-date: 2024-01-01
+date: 2026-12-31
 weight: 1
 chapter: false
 ---
@@ -8,32 +8,32 @@ chapter: false
 # Internship Report
 
 ### Student Information:
-&emsp; **Full Name:** Nguyen Van A
+&emsp; **Full Name:** Phan Vũ Hoàng Long
 
-&emsp; **Phone Number:** 0989888999 
+&emsp; **Phone Number:** 0866448616
 
-&emsp; **Email:** Anguyenvan@gmail.com
+&emsp; **Email:** thisisjohn0612@gmail.com
 
-&emsp; **University:** Ho Chi Minh City University of Technology and Education
+&emsp; **University:** Greenwich Vietnam
 
 &emsp; **Major:** Information Technology
 
-&emsp; **Class:** AWS082025
+&emsp; **Class:** COS1201
 
 &emsp; **Internship Company:** Amazon Web Services Viet Nam Company Limited
 
 &emsp; **Internship Position:** Workforce Bootcamp - First Cloud AI Journey
 
-&emsp; **Internship Duration:** From 12/08/2025 to 12/11/2025
+&emsp; **Internship Duration:** 12 October 2026 – 31 December 2026
 
-![Your profile picture](/images/avatar.png)
+![Phan Vũ Hoàng Long](images/avatar.png)
 
-### Report Content
+### Report Contents
 
-1.  [Worklog](1-Worklog/)
-2.  [Proposal](2-Proposal/)
-3.  [BlogsPosted](3-BlogsPosted/)
-4.  [Events Participated](4-EventParticipated/)
-5.  [Workshop](5-Workshop/)
-6.  [Self-evaluation](6-Self-evaluation/)
-7.  [Sharing and Feedback](7-Feedback/)
+1.  [Worklog](1-worklog/)
+2.  [Proposal](2-proposal/)
+3.  [Blogs Posted](3-blogsposted/)
+4.  [Events Attended](4-eventparticipated/)
+5.  [Workshop](5-workshop/)
+6.  [Self-Assessment](6-self-evaluation/)
+7.  [Sharing and Feedback](7-feedback/)
